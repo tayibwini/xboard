@@ -39,4 +39,4 @@ Tidak disertakan. Unduh `main_id.dict` (eksperimental) dari [aosp-dictionaries](
 
 ## Lisensi
 
-GPL-3.0, sama seperti HeliBoard. Lihat [LICENSE](LICENSE), [LICENSE-Apache-2.0](LICENSE-Apache-2.0) (kode AOSP), dan [LICENSE-CC-BY-SA-4.0](LICENSE-CC-BY-SA-4.0). Terima kasih kepada kontributor HeliBoard, OpenBoard, dan AOSP.
+GPL-3.0, sama seperti HeliBoard. Lihat [LICENSE](LICENSE), [LICENSE-Apache-2.0](LICENSE-Apache-2.0) (kode AOSP), dan [LICENSE-CC-BY-SA-4.0](LICENSE-CC-BY-SA-4.0). Statistik urutan huruf dibuat dari data [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0). Terima kasih kepada kontributor HeliBoard, OpenBoard, dan AOSP.

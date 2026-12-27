@@ -124,15 +124,10 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     /** code of the most recent key input, see {@link #callListenerOnCodeInput} */
     private static int sLastInputCode = Constants.NOT_A_CODE;
     private static long sLastInputTime;
-    private static int sLastInputX;
-    private static int sLastInputY;
     private static long sLastDownTime;
     private static int sLastDownX;
     private static int sLastDownY;
-    /** two touches starting within this time (milliseconds) next to each other are from the same finger */
-    private static final int SPLIT_TOUCH_TIMEOUT = 35;
-    /** time between releasing and pressing the same letter again, -1 if the previous key was a different one */
-    private int mRepeatGap = -1;
+    private static int sLastDownCode = Constants.NOT_A_CODE;
 
     private final BogusMoveEventDetector mBogusMoveEventDetector = new BogusMoveEventDetector();
 
@@ -361,10 +356,12 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             sTypingTimeRecorder.onCodeInput(code, eventTime);
             sLastInputCode = code;
             sLastInputTime = eventTime;
-            sLastInputX = x;
-            sLastInputY = y;
-            if (!isKeyRepeat && usesTouchModel() && !Settings.getValues().mInputAttributes.mIsPasswordField)
-                TouchModel.onKeyTyped(key, x, y, (int) (eventTime - mDownTime), mRepeatGap, mKeyDetector);
+            if (usesTouchModel()) {
+                if (Settings.getValues().mInputAttributes.mIsPasswordField)
+                    TouchModel.reset();
+                else
+                    TouchModel.onKeyTyped(key, x, y, eventTime, (int) (eventTime - mDownTime), isKeyRepeat, mKeyDetector);
+            }
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
                 sListener.onTextInput(key.getOutputText());
             } else if (code != KeyCode.NOT_SPECIFIED) {
@@ -551,8 +548,14 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         mBogusMoveEventDetector.onDownKey();
         Key key = onMoveKeyInternal(x, y);
         if (key != null && usesTouchModel())
-            key = TouchModel.correct(key, x, y, mKeyDetector);
+            key = TouchModel.correct(key, x, y, eventTime,
+                    isTextField() && getActivePointerTrackerCount() <= 1, mKeyDetector);
         return onMoveToNewKey(key, x, y);
+    }
+
+    /** normal text, i.e. no password, web address or similar */
+    private static boolean isTextField() {
+        return Settings.getValues().mInputAttributes.mShouldShowSuggestions;
     }
 
     private boolean usesTouchModel() {
@@ -703,7 +706,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
         // Naive up-to-down noise filter.
         final long deltaT = eventTime - mUpTime;
-        if (deltaT < TouchModel.getNoiseTimeout()) {
+        if (TouchModel.isBounce(deltaT, eventTime - mDownTime)) {
             final int distance = getDistance(x, y, mLastX, mLastY);
             if (distance < sParams.mTouchNoiseThresholdDistance) {
                 if (DEBUG_MODE)
@@ -716,27 +719,28 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
 
         final Key key = getKeyOn(x, y);
+        final int keyCode = key == null ? Constants.NOT_A_CODE : key.getCode();
+        final long downInterval = eventTime - sLastDownTime;
         // A flat thumb may be reported as two touches, e.g. on space bar and the letter above. Use the first one only.
+        // Other neighbors can be hit with two thumbs almost at the same time, so be careful there.
+        final boolean isNextToSpace = (keyCode == Constants.CODE_SPACE) != (sLastDownCode == Constants.CODE_SPACE);
         if (key != null && !key.isModifier() && getActivePointerTrackerCount() > 0 && mKeyboard != null
-                && eventTime - sLastDownTime < SPLIT_TOUCH_TIMEOUT
+                && downInterval < (isNextToSpace ? 35 : 12)
                 && getDistance(x, y, sLastDownX, sLastDownY) < mKeyboard.mMostCommonKeyWidth * 1.2f) {
+            cancelTrackingForAction();
+            return;
+        }
+        // same as noise filter above, but the screen may use a different pointer id for the second touch
+        if (keyCode > 0 && Character.isLetter(keyCode) && keyCode == sLastDownCode
+                && TouchModel.isBounce(eventTime - sLastInputTime, downInterval)
+                && getDistance(x, y, sLastDownX, sLastDownY) < sParams.mTouchNoiseThresholdDistance) {
             cancelTrackingForAction();
             return;
         }
         sLastDownTime = eventTime;
         sLastDownX = x;
         sLastDownY = y;
-        // Bouncing: the screen reports a single tap as two, possibly with a different pointer id.
-        mRepeatGap = -1;
-        if (key != null && Character.isLetter(key.getCode())
-                && Character.toLowerCase(key.getCode()) == Character.toLowerCase(sLastInputCode)) {
-            mRepeatGap = (int) Math.min(1000, eventTime - sLastInputTime);
-            if (mRepeatGap >= 0 && mRepeatGap < TouchModel.getBounceTimeout()
-                    && getDistance(x, y, sLastInputX, sLastInputY) < sParams.mTouchNoiseThresholdDistance) {
-                cancelTrackingForAction();
-                return;
-            }
-        }
+        sLastDownCode = keyCode;
         mBogusMoveEventDetector.onActualDownEvent(x, y);
         if (key != null && key.isModifier()) {
             if (sInGesture) {
