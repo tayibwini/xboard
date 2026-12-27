@@ -33,6 +33,7 @@ import helium314.keyboard.keyboard.KeyboardElement;
 import helium314.keyboard.keyboard.KeyboardLayoutSet;
 import helium314.keyboard.keyboard.KeyboardSwitcher;
 import helium314.keyboard.keyboard.emoji.EmojiSearchActivity;
+import helium314.keyboard.xboard.PasswordManager;
 import helium314.keyboard.xboard.XboardPanelActivity;
 import helium314.keyboard.keyboard.emoji.RecentEmojis;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
@@ -850,6 +851,9 @@ public final class InputLogic {
             case KeyCode.EMOJI_SEARCH:
                 commitTyped(sv, LastComposedWord.NOT_A_SEPARATOR);
                 mLatinIME.launchEmojiSearch();
+                break;
+            case KeyCode.PASSWORD_MANAGER:
+                PasswordManager.open(mLatinIME);
                 break;
             case KeyCode.GIF_PANEL:
                 commitTyped(sv, LastComposedWord.NOT_A_SEPARATOR);

@@ -61,4 +61,6 @@
     <string name="xboard_font_weight_light">Tipis</string>
     <string name="xboard_font_weight_normal">Normal</string>
     <string name="xboard_font_weight_medium">Agak tebal</string>
+    <string name="passwords" tools:keep="@string/passwords">Password Google</string>
+    <string name="xboard_no_browser">Tidak ada aplikasi untuk membuka Google Password Manager</string>
 </resources>

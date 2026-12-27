@@ -247,6 +247,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             context, suggestedWords, suggestionsStrip, this
         )
         isExternalSuggestionVisible = false
+        // toolbar may have been hidden for showing autofill suggestions
+        if (Settings.getValues().mToolbarMode == ToolbarMode.TOOLBAR_KEYS && !toolbarContainer.isVisible)
+            setToolbarVisibility(true)
         updateKeys()
     }
 

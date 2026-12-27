@@ -33,4 +33,6 @@
     <string name="xboard_font_weight_light">Light</string>
     <string name="xboard_font_weight_normal">Normal</string>
     <string name="xboard_font_weight_medium">Medium</string>
+    <string name="passwords" tools:keep="@string/passwords">Google passwords</string>
+    <string name="xboard_no_browser">No app found to open Google Password Manager</string>
 </resources>

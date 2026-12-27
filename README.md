@@ -20,6 +20,7 @@ Dua fitur ini butuh internet dan mati sampai dinyalakan. Ketikan biasa tidak dik
 
 ## Keamanan
 
+- Password diisi oleh layanan isi otomatis Android (misalnya Google); Xboard tidak bisa membaca atau menyimpannya
 - Hanya koneksi HTTPS, dan hanya untuk panel GIF dan terjemahan
 - Panel GIF dan terjemahan diblokir di kolom kata sandi
 - Backup otomatis Android dimatikan; API key tidak ikut di file backup manual maupun log

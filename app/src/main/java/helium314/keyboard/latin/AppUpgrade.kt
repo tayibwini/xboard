@@ -726,6 +726,14 @@ private object AppUpgrade {
             val old = prefs.getFloat(Settings.PREF_FONT_SCALE, 1f)
             prefs.edit { putFloat(Settings.PREF_FONT_SCALE, (old / 0.9f).coerceIn(0.5f, 1.5f)) }
         }
+        if (oldVersion <= 4306 && prefs.contains(Settings.PREF_TOOLBAR_KEYS)) {
+            // show the new password key as second key, others added by upgradeToolbarPrefs are disabled
+            val keys = prefs.getString(Settings.PREF_TOOLBAR_KEYS, "")!!.split(Separators.ENTRY).toMutableList()
+            if (keys.none { it.startsWith(ToolbarKey.PASSWORDS.name + Separators.KV) }) {
+                keys.add(1.coerceAtMost(keys.size), ToolbarKey.PASSWORDS.name + Separators.KV + "true")
+                prefs.edit { putString(Settings.PREF_TOOLBAR_KEYS, keys.joinToString(Separators.ENTRY)) }
+            }
+        }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }

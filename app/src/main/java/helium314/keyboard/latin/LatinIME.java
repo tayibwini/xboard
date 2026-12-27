@@ -1148,7 +1148,7 @@ public class LatinIME extends InputMethodService implements
     @RequiresApi(api = Build.VERSION_CODES.R)
     public InlineSuggestionsRequest onCreateInlineSuggestionsRequest(@NonNull Bundle uiExtras) {
         Log.d(TAG,"onCreateInlineSuggestionsRequest called");
-        if (Settings.getValues().mSuggestionStripHiddenPerUserSettings) {
+        if (Settings.getValues().mToolbarMode == ToolbarMode.HIDDEN) {
             return null;
         }
 
@@ -1159,7 +1159,7 @@ public class LatinIME extends InputMethodService implements
     @RequiresApi(api = Build.VERSION_CODES.R)
     public boolean onInlineSuggestionsResponse(@NonNull InlineSuggestionsResponse response) {
         Log.d(TAG,"onInlineSuggestionsResponse called");
-        if (Settings.getValues().mSuggestionStripHiddenPerUserSettings) {
+        if (Settings.getValues().mToolbarMode == ToolbarMode.HIDDEN) {
             return false;
         }
 
@@ -1174,6 +1174,9 @@ public class LatinIME extends InputMethodService implements
         mHandler.cancelResumeSuggestions();
 
         mSuggestionStripView.setExternalSuggestionView(inlineSuggestionView, true);
+        // passwords and similar are more useful than toolbar keys, the toolbar is restored in setSuggestions
+        if (Settings.getValues().mToolbarMode == ToolbarMode.TOOLBAR_KEYS)
+            mSuggestionStripView.setToolbarVisibility(false);
 
         return true;
     }
