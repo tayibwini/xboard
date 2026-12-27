@@ -126,6 +126,11 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     private static long sLastInputTime;
     private static int sLastInputX;
     private static int sLastInputY;
+    private static long sLastDownTime;
+    private static int sLastDownX;
+    private static int sLastDownY;
+    /** two touches starting within this time (milliseconds) next to each other are from the same finger */
+    private static final int SPLIT_TOUCH_TIMEOUT = 35;
     /** time between releasing and pressing the same letter again, -1 if the previous key was a different one */
     private int mRepeatGap = -1;
 
@@ -711,6 +716,16 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
 
         final Key key = getKeyOn(x, y);
+        // A flat thumb may be reported as two touches, e.g. on space bar and the letter above. Use the first one only.
+        if (key != null && !key.isModifier() && getActivePointerTrackerCount() > 0 && mKeyboard != null
+                && eventTime - sLastDownTime < SPLIT_TOUCH_TIMEOUT
+                && getDistance(x, y, sLastDownX, sLastDownY) < mKeyboard.mMostCommonKeyWidth * 1.2f) {
+            cancelTrackingForAction();
+            return;
+        }
+        sLastDownTime = eventTime;
+        sLastDownX = x;
+        sLastDownY = y;
         // Bouncing: the screen reports a single tap as two, possibly with a different pointer id.
         mRepeatGap = -1;
         if (key != null && Character.isLetter(key.getCode())

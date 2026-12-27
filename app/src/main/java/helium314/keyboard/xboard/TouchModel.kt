@@ -6,7 +6,6 @@ import androidx.core.content.edit
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyDetector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
-import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.settings.Settings
 
 /**
@@ -91,17 +90,18 @@ object TouchModel {
 
     private fun isLetter(key: Key) = key.code > 0 && Character.isLetter(key.code)
 
-    /** @return the key the user most likely wanted to hit, only changes between letters and space */
+    /** @return the key the user most likely wanted to hit, only changes between letters. The space bar is hit differently,
+     *  and applying the offsets of letters could turn a space into the letter above */
     @JvmStatic
     fun correct(hitKey: Key, x: Int, y: Int, detector: KeyDetector): Key {
-        if (!isLetter(hitKey) && hitKey.code != Constants.CODE_SPACE) return hitKey
+        if (!isLetter(hitKey)) return hitKey
         val zone = getZone(detector.getTouchX(x), detector) ?: return hitKey
         if (zone.count < MIN_SAMPLES) return hitKey
         val keyboard = detector.keyboard ?: return hitKey
         val dx = zone.x.coerceIn(-MAX_CORRECTION, MAX_CORRECTION) * keyboard.mMostCommonKeyWidth
         val dy = zone.y.coerceIn(-MAX_CORRECTION, MAX_CORRECTION) * keyboard.mMostCommonKeyHeight
         val corrected = detector.detectHitKey((x - dx).toInt(), (y - dy).toInt()) ?: return hitKey
-        return if (isLetter(corrected) || corrected.code == Constants.CODE_SPACE) corrected else hitKey
+        return if (isLetter(corrected)) corrected else hitKey
     }
 
     /** to be called for each key typed, [x] and [y] are the position where the finger touched the screen, [duration] is in ms,
