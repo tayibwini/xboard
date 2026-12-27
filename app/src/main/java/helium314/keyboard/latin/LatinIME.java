@@ -1149,7 +1149,7 @@ public class LatinIME extends InputMethodService implements
     @RequiresApi(api = Build.VERSION_CODES.R)
     public InlineSuggestionsRequest onCreateInlineSuggestionsRequest(@NonNull Bundle uiExtras) {
         Log.d(TAG,"onCreateInlineSuggestionsRequest called");
-        if (Settings.getValues().mToolbarMode == ToolbarMode.HIDDEN) {
+        if (Settings.getValues().mToolbarMode == ToolbarMode.HIDDEN || !Settings.getValues().mAutofillSuggestions) {
             return null;
         }
 
@@ -1160,7 +1160,7 @@ public class LatinIME extends InputMethodService implements
     @RequiresApi(api = Build.VERSION_CODES.R)
     public boolean onInlineSuggestionsResponse(@NonNull InlineSuggestionsResponse response) {
         Log.d(TAG,"onInlineSuggestionsResponse called");
-        if (Settings.getValues().mToolbarMode == ToolbarMode.HIDDEN) {
+        if (Settings.getValues().mToolbarMode == ToolbarMode.HIDDEN || !Settings.getValues().mAutofillSuggestions) {
             return false;
         }
 

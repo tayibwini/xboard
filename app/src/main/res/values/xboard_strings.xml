@@ -35,4 +35,6 @@
     <string name="xboard_font_weight_medium">Medium</string>
     <string name="passwords" tools:keep="@string/passwords">Google passwords</string>
     <string name="xboard_no_browser">No app found to open Google Password Manager</string>
+    <string name="xboard_autofill">Password suggestions</string>
+    <string name="xboard_autofill_summary">Show saved accounts from the autofill service (e.g. Google) above the keyboard, and the password key in the toolbar</string>
 </resources>

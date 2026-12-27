@@ -217,6 +217,8 @@ private fun getEnabledToolbarKeys(prefs: SharedPreferences, pref: String, defaul
                 null
             }
         } else null
+    }.filter {
+        it != PASSWORDS || prefs.getBoolean(Settings.PREF_AUTOFILL_SUGGESTIONS, Defaults.PREF_AUTOFILL_SUGGESTIONS)
     }
 }
 
