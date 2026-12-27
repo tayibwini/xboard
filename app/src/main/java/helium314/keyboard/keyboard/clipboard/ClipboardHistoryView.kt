@@ -147,6 +147,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
     ) {
         clipboardHistoryManager = historyManager
         initialize()
+        ResourceUtils.applyBottomInset(this, KeyboardSwitcher.getInstance().mainKeyboardView)
         setupToolbarKeys()
         historyManager.prepareClipboardHistory()
         historyManager.setHistoryChangeListener(this)

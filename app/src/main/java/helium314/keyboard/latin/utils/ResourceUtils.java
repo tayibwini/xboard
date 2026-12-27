@@ -16,6 +16,11 @@ import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.WindowInsets;
+import helium314.keyboard.latin.settings.Settings;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.ViewCompat;
+import androidx.annotation.Nullable;
+import android.view.View;
 import android.view.WindowManager;
 import android.view.WindowMetrics;
 
@@ -57,6 +62,19 @@ public final class ResourceUtils {
         int insetTypes = WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout();
         Insets insets = windowInsets.getInsetsIgnoringVisibility(insetTypes);
         return windowBounds.width() - insets.left - insets.right;
+    }
+
+    /**
+     * Emoji and clipboard views are inflated after the window insets were dispatched, so they may not know about the
+     * navigation bar and draw their bottom row below it. The main keyboard view always has the correct padding.
+     */
+    public static void applyBottomInset(final View view, @Nullable final View mainKeyboardView) {
+        int bottom = mainKeyboardView == null ? 0 : mainKeyboardView.getPaddingBottom();
+        final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(view);
+        if (insets != null && !Settings.getValues().mIsFloatingKeyboard)
+            bottom = Math.max(bottom, insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom);
+        view.setPadding(view.getPaddingLeft(), view.getPaddingTop(), view.getPaddingRight(), bottom);
+        ViewCompat.requestApplyInsets(view);
     }
 
     public static int getSecondaryKeyboardHeight(final Resources res, final SettingsValues settingsValues) {

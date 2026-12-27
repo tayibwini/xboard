@@ -54,7 +54,7 @@ public final class EmojiPageKeyboardView extends KeyboardView implements
         PopupKeysPanel.Controller {
     private static final String TAG = "EmojiPageKeyboardView";
     private static final boolean LOG = false;
-    private static final long KEY_PRESS_DELAY_TIME = 250;  // msec
+    private static final long KEY_PRESS_DELAY_TIME = 100;  // msec
     private static final long KEY_RELEASE_DELAY_TIME = 30;  // msec
 
     private static final EmojiViewCallback EMPTY_EMOJI_VIEW_CALLBACK = new EmojiViewCallback() {

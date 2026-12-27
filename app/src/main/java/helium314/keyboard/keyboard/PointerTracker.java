@@ -11,6 +11,7 @@ import static java.lang.Math.abs;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.os.SystemClock;
+import android.os.Build;
 import android.view.MotionEvent;
 
 import androidx.annotation.NonNull;
@@ -119,6 +120,9 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     // when new {@link Keyboard} is set by {@link #setKeyDetector(KeyDetector)}.
     private KeyDetector mKeyDetector = new KeyDetector();
     private Keyboard mKeyboard;
+    /** code of the most recent key input, see {@link #callListenerOnCodeInput} */
+    private static int sLastInputCode = Constants.NOT_A_CODE;
+
     private final BogusMoveEventDetector mBogusMoveEventDetector = new BogusMoveEventDetector();
 
     private boolean mIsDetectingGesture = false; // per PointerTracker.
@@ -315,7 +319,20 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         int keyCode = key.getCode();
         final boolean ignoreModifierKey = mIsInDraggingFinger && key.isModifier()
                 && keyCode != KeyCode.NUMPAD && keyCode != KeyCode.DPAD; // we allow these to be activated from sliding input
-        final boolean altersCode = key.altCodeWhileTyping() && sTimerProxy.isTypingState() && !isClearlyInsideKey(key, x, y);
+        final boolean altersCode;
+        if (keyCode == KeyCode.EMOJI && key.altCodeWhileTyping() && sTimerProxy.isTypingState()) {
+            // The emoji key is right next to the space bar and below the letters. While typing fast, hitting it
+            // is most likely a mistake, and switching to the emoji view interrupts the user.
+            if (sLastInputCode == Constants.CODE_SPACE) {
+                // no second space (would insert a period), but allow opening emojis quickly after finishing a word
+                if (!isClearlyInsideKey(key, x, y)) return;
+                altersCode = false;
+            } else {
+                altersCode = true;
+            }
+        } else {
+            altersCode = key.altCodeWhileTyping() && sTimerProxy.isTypingState() && !isClearlyInsideKey(key, x, y);
+        }
         final int code = altersCode ? key.getAltCode() : primaryCode;
         if (DEBUG_LISTENER) {
             final String output = code == KeyCode.MULTIPLE_CODE_POINTS
@@ -330,6 +347,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         // Even if the key is disabled, it should respond if it is in the altCodeWhileTyping state.
         if (key.isEnabled() || altersCode) {
             sTypingTimeRecorder.onCodeInput(code, eventTime);
+            sLastInputCode = code;
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
                 sListener.onTextInput(key.getOutputText());
             } else if (code != KeyCode.NOT_SPECIFIED) {
@@ -640,7 +658,14 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         final int y = (int)me.getY(index);
         switch (action) {
             case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> onDownEvent(x, y, eventTime, keyDetector);
-            case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> onUpEvent(x, y, eventTime);
+            case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                // the system marks touches it considers unintentional (e.g. palm), don't type anything for those
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !sInGesture
+                        && (me.getFlags() & MotionEvent.FLAG_CANCELED) != 0) {
+                    cancelTrackingForAction();
+                }
+                onUpEvent(x, y, eventTime);
+            }
             case MotionEvent.ACTION_CANCEL -> onCancelEvent(x, y, eventTime);
         }
     }
