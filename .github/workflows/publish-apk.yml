@@ -2,6 +2,10 @@ name: Publish APK
 
 # puts the APK of a finished "Build APK" run on the releases page, so it can be downloaded without a zip
 on:
+  # runs by itself after every successful build
+  workflow_run:
+    workflows: [ Build APK ]
+    types: [ completed ]
   workflow_dispatch:
     inputs:
       run_id:
@@ -14,11 +18,12 @@ permissions:
 
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RUN_ID: ${{ inputs.run_id }}
+      RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
     steps:
       - name: Download, verify and publish
         run: |
