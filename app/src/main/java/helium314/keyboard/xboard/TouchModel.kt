@@ -31,6 +31,9 @@ object TouchModel {
     private const val STYLE_LEARNING_RATE = 0.01f
     private const val DEFAULT_TAP_DURATION = 100f
     private const val DEFAULT_MISTAKE_RATE = 0.08f
+    /** intentional double letters are rarely this fast, but touch screens sometimes report one tap as two */
+    private const val DEFAULT_BOUNCE_TIMEOUT = 60
+    private const val MAX_BOUNCE_TIMEOUT = 95
 
     /** average time in ms between touching and releasing a letter */
     private var tapDuration = DEFAULT_TAP_DURATION
@@ -49,12 +52,17 @@ object TouchModel {
         else -> 40
     }
 
+    /** the same letter hit again at the same place within this time (ms) after releasing it is ignored */
+    @JvmStatic
+    var bounceTimeout = DEFAULT_BOUNCE_TIMEOUT
+        private set
+
     /** whether function keys next to letters should be protected more strictly while typing fast */
     @JvmStatic
     val isErrorProne: Boolean get() = mistakeRate > 0.12f
 
     private class Zone(var x: Float = 0f, var y: Float = 0f, var count: Int = 0)
-    private class Sample(val zone: Zone, val x: Float, val y: Float)
+    private class Sample(val zone: Zone, val x: Float, val y: Float, val repeatGap: Int)
 
     private var zones: Array<Zone>? = null
     private var lastSample: Sample? = null
@@ -65,6 +73,7 @@ object TouchModel {
     private fun getZones(): Array<Zone>? {
         zones?.let { return it }
         val prefs = preferences(Settings.getCurrentContext() ?: return null)
+        bounceTimeout = prefs.getInt("bounce", DEFAULT_BOUNCE_TIMEOUT)
         tapDuration = prefs.getFloat("duration", DEFAULT_TAP_DURATION)
         mistakeRate = prefs.getFloat("mistakes", DEFAULT_MISTAKE_RATE)
         return Array(2 * ZONES) {
@@ -95,11 +104,17 @@ object TouchModel {
         return if (isLetter(corrected) || corrected.code == Constants.CODE_SPACE) corrected else hitKey
     }
 
-    /** to be called for each key typed, [x] and [y] are the position where the finger touched the screen, [duration] is in ms */
+    /** to be called for each key typed, [x] and [y] are the position where the finger touched the screen, [duration] is in ms,
+     *  [repeatGap] is the time since releasing the same letter, or -1 if the previous key was a different one */
     @JvmStatic
-    fun onKeyTyped(key: Key, x: Int, y: Int, duration: Int, detector: KeyDetector) {
+    fun onKeyTyped(key: Key, x: Int, y: Int, duration: Int, repeatGap: Int, detector: KeyDetector) {
         if (key.code == KeyCode.DELETE) {
-            if (lastSample != null) mistakeRate += (1 - mistakeRate) * STYLE_LEARNING_RATE
+            lastSample?.let {
+                mistakeRate += (1 - mistakeRate) * STYLE_LEARNING_RATE
+                // a very fast double letter was deleted immediately, so it was not intended
+                if (it.repeatGap in bounceTimeout..MAX_BOUNCE_TIMEOUT)
+                    bounceTimeout = (bounceTimeout + 5).coerceAtMost(MAX_BOUNCE_TIMEOUT)
+            }
             lastSample = null // the last letter was probably a mistake, don't learn from it
             return
         }
@@ -113,7 +128,7 @@ object TouchModel {
         val offsetX = (touchX - key.x - key.width / 2f) / key.width.coerceAtLeast(1)
         val offsetY = (detector.getTouchY(y) - key.y - key.height / 2f) / key.height.coerceAtLeast(1)
         if (offsetX in -MAX_OFFSET..MAX_OFFSET && offsetY in -MAX_OFFSET..MAX_OFFSET)
-            lastSample = Sample(zone, offsetX, offsetY)
+            lastSample = Sample(zone, offsetX, offsetY, repeatGap)
     }
 
     private fun learn(sample: Sample) {
@@ -131,6 +146,7 @@ object TouchModel {
         unsaved = 0
         preferences(context).edit {
             putFloat("duration", tapDuration)
+            putInt("bounce", bounceTimeout)
             putFloat("mistakes", mistakeRate)
             zones?.forEachIndexed { i, zone ->
                 putFloat("x$i", zone.x)

@@ -123,6 +123,11 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     private Keyboard mKeyboard;
     /** code of the most recent key input, see {@link #callListenerOnCodeInput} */
     private static int sLastInputCode = Constants.NOT_A_CODE;
+    private static long sLastInputTime;
+    private static int sLastInputX;
+    private static int sLastInputY;
+    /** time between releasing and pressing the same letter again, -1 if the previous key was a different one */
+    private int mRepeatGap = -1;
 
     private final BogusMoveEventDetector mBogusMoveEventDetector = new BogusMoveEventDetector();
 
@@ -350,8 +355,11 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (key.isEnabled() || altersCode) {
             sTypingTimeRecorder.onCodeInput(code, eventTime);
             sLastInputCode = code;
+            sLastInputTime = eventTime;
+            sLastInputX = x;
+            sLastInputY = y;
             if (!isKeyRepeat && usesTouchModel() && !Settings.getValues().mInputAttributes.mIsPasswordField)
-                TouchModel.onKeyTyped(key, x, y, (int) (eventTime - mDownTime), mKeyDetector);
+                TouchModel.onKeyTyped(key, x, y, (int) (eventTime - mDownTime), mRepeatGap, mKeyDetector);
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
                 sListener.onTextInput(key.getOutputText());
             } else if (code != KeyCode.NOT_SPECIFIED) {
@@ -703,6 +711,17 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
 
         final Key key = getKeyOn(x, y);
+        // Bouncing: the screen reports a single tap as two, possibly with a different pointer id.
+        mRepeatGap = -1;
+        if (key != null && Character.isLetter(key.getCode())
+                && Character.toLowerCase(key.getCode()) == Character.toLowerCase(sLastInputCode)) {
+            mRepeatGap = (int) Math.min(1000, eventTime - sLastInputTime);
+            if (mRepeatGap >= 0 && mRepeatGap < TouchModel.getBounceTimeout()
+                    && getDistance(x, y, sLastInputX, sLastInputY) < sParams.mTouchNoiseThresholdDistance) {
+                cancelTrackingForAction();
+                return;
+            }
+        }
         mBogusMoveEventDetector.onActualDownEvent(x, y);
         if (key != null && key.isModifier()) {
             if (sInGesture) {
