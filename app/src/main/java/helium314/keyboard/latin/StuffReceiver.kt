@@ -26,6 +26,8 @@ import helium314.keyboard.latin.utils.AppsUtils
 import helium314.keyboard.latin.utils.FoldableUtils
 import helium314.keyboard.latin.utils.FoldableUtils.FoldableObserver
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.xboard.PanelResultReceiver
+import helium314.keyboard.xboard.XboardPanelActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -63,6 +65,8 @@ class StuffReceiver(latinIME: LatinIME) {
         }
     }
 
+    private val panelReceiver = PanelResultReceiver(latinIME)
+
     private var appsReceiver: BroadcastReceiver? = null
     private var foldableObserver: FoldableObserver? = null
     private var personalDictObserver: ContentObserver? = null
@@ -77,6 +81,7 @@ class StuffReceiver(latinIME: LatinIME) {
         ContextCompat.registerReceiver(context, dictionaryChangeReceiver, dictFilter, ContextCompat.RECEIVER_EXPORTED)
 
         ContextCompat.registerReceiver(context, emojiSearchReceiver, IntentFilter(EmojiSearchActivity.EMOJI_SEARCH_DONE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(context, panelReceiver, IntentFilter(XboardPanelActivity.DONE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             context.registerReceiver(restartAfterDeviceUnlockReceiver, IntentFilter(Intent.ACTION_USER_UNLOCKED))
@@ -95,6 +100,7 @@ class StuffReceiver(latinIME: LatinIME) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             context.unregisterReceiver(restartAfterDeviceUnlockReceiver)
         context.unregisterReceiver(emojiSearchReceiver)
+        context.unregisterReceiver(panelReceiver)
         unregisterAppsReceiver(context)
         unregisterPersonalDictObserver(context)
         unregisterContactsObserver(context)

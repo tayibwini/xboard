@@ -49,6 +49,7 @@ import androidx.core.content.edit
 import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
+import helium314.keyboard.xboard.OnlinePrefs
 
 @Composable
 fun AdvancedSettingsScreen(
@@ -85,6 +86,12 @@ fun AdvancedSettingsScreen(
         SettingsWithoutKey.BACKUP_RESTORE,
         if (BuildConfig.DEBUG || prefs.getBoolean(DebugSettings.PREF_SHOW_DEBUG_SETTINGS, Defaults.PREF_SHOW_DEBUG_SETTINGS))
             SettingsWithoutKey.DEBUG_SETTINGS else null,
+        R.string.xboard_online_category,
+        OnlinePrefs.GIF_ENABLED,
+        OnlinePrefs.KLIPY_KEY,
+        OnlinePrefs.TRANSLATE_ENABLED,
+        OnlinePrefs.TRANSLATE_URL,
+        OnlinePrefs.TRANSLATE_KEY,
         R.string.settings_category_experimental,
         Settings.PREF_EMOJI_MAX_SDK,
         Settings.PREF_URL_DETECTION,
@@ -235,6 +242,23 @@ fun createAdvancedSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_TIMESTAMP_FORMAT, R.string.timestamp_format_title) { setting ->
         TextInputPreference(setting, Defaults.PREF_TIMESTAMP_FORMAT, stringResource(R.string.timestamp_description)) { checkTimestampFormat(it) }
+    },
+    Setting(context, OnlinePrefs.GIF_ENABLED, R.string.xboard_gif_enable, R.string.xboard_gif_enable_summary) {
+        SwitchPreference(it, false)
+    },
+    Setting(context, OnlinePrefs.KLIPY_KEY, R.string.xboard_klipy_key) {
+        TextInputPreference(it, "", secret = true)
+    },
+    Setting(context, OnlinePrefs.TRANSLATE_ENABLED, R.string.xboard_translate_enable, R.string.xboard_translate_enable_summary) {
+        SwitchPreference(it, false)
+    },
+    Setting(context, OnlinePrefs.TRANSLATE_URL, R.string.xboard_translate_url) { setting ->
+        TextInputPreference(setting, OnlinePrefs.DEFAULT_TRANSLATE_URL, stringResource(R.string.xboard_translate_url_info)) {
+            it.trim().startsWith("https://")
+        }
+    },
+    Setting(context, OnlinePrefs.TRANSLATE_KEY, R.string.xboard_translate_key) {
+        TextInputPreference(it, "", secret = true)
     },
     Setting(context, SettingsWithoutKey.DEBUG_SETTINGS, R.string.debug_settings_title) {
         Preference(

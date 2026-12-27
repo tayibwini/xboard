@@ -1,6 +1,6 @@
 # Xboard
 
-Keyboard Android open source, offline, dengan tampilan Material You.
+Keyboard Android open source dengan tampilan Material You.
 
 Xboard adalah fork dari [HeliBoard](https://github.com/HeliBorg/HeliBoard) (berbasis OpenBoard / AOSP), dimodifikasi mulai 27 Desember 2026. Xboard bukan produk HeliBoard maupun Google dan tidak berafiliasi dengan keduanya.
 
@@ -11,9 +11,16 @@ Xboard adalah fork dari [HeliBoard](https://github.com/HeliBorg/HeliBoard) (berb
 - Default: tombol emoji di baris bawah, mikrofon di samping saran, getar aktif, riwayat clipboard 60 menit
 - Toolbar: emoji, clipboard, setelan, satu tangan, mengambang, layar terpisah, undo/redo, pilih semua, salin, tempel
 
+## GIF dan terjemahan
+
+Dua fitur ini butuh internet dan mati sampai dinyalakan. Ketikan biasa tidak dikirim ke mana pun.
+
+- **GIF** memakai [KLIPY](https://klipy.com). Isi API key di Setelan > Lanjutan, atau lewat secret `KLIPY_API_KEY` saat build (key di dalam APK bisa diekstrak orang).
+- **Terjemahan** memakai server [LibreTranslate](https://libretranslate.com), bisa server sendiri. Teks dikirim hanya saat tombol Terjemahkan ditekan.
+
 ## Build
 
-Setiap push ke `main` menjalankan **Actions > Build APK**. Unduh hasilnya dari artifact `Xboard-apk`.
+Jalankan manual lewat **Actions > Build APK > Run workflow**. Unduh hasilnya dari artifact `Xboard-apk`.
 
 Tanpa keystore, hasilnya APK debug yang kuncinya berganti tiap build, jadi versi lama harus di-uninstall dulu. Agar bisa update langsung, buat keystore dan isi secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Jangan commit keystore ke repo.
 

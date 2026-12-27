@@ -1,8 +1,6 @@
 name: Build APK
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -13,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KLIPY_API_KEY: ${{ secrets.KLIPY_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 

@@ -13,8 +13,10 @@ android {
         applicationId = "io.github.tayibwini.xboard"
         minSdk = 21
         targetSdk = 37
-        versionCode = 4301 // keep above HeliBoard's, AppUpgrade migrations depend on it
-        versionName = "1.0.0"
+        versionCode = 4302 // keep above HeliBoard's, AppUpgrade migrations depend on it
+        versionName = "1.1.0"
+        // from GitHub Actions secrets, can also be set in the app settings
+        buildConfigField("String", "KLIPY_API_KEY", "\"${System.getenv("KLIPY_API_KEY").orEmpty()}\"")
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="gif" tools:keep="@string/gif">GIF</string>
+    <string name="translate" tools:keep="@string/translate">Translate</string>
+    <string name="xboard_online_category">GIF and translation (online)</string>
+    <string name="xboard_gif_enable">GIF search</string>
+    <string name="xboard_gif_enable_summary">Search terms are sent to KLIPY when the GIF panel is open</string>
+    <string name="xboard_klipy_key">KLIPY API key</string>
+    <string name="xboard_translate_enable">Translation</string>
+    <string name="xboard_translate_enable_summary">Text is sent to the translation server when you tap Translate</string>
+    <string name="xboard_translate_url">LibreTranslate server</string>
+    <string name="xboard_translate_url_info">Address starting with https://</string>
+    <string name="xboard_translate_key">LibreTranslate API key</string>
+    <string name="xboard_powered_by_klipy">Powered by KLIPY</string>
+    <string name="xboard_search_klipy">Search KLIPY</string>
+    <string name="xboard_gif_consent">GIF search needs the internet. What you type in this panel is sent to KLIPY. Normal typing stays on your device.</string>
+    <string name="xboard_translate_consent">Translation needs the internet. Text you translate here is sent to %s. Normal typing stays on your device.</string>
+    <string name="xboard_enable">Turn on</string>
+    <string name="xboard_gif_no_key">No KLIPY API key set. Add one in Settings, Advanced.</string>
+    <string name="xboard_no_results">No GIFs found</string>
+    <string name="xboard_translate_hint">Type text to translate</string>
+    <string name="xboard_insert">Insert</string>
+    <string name="xboard_error_key">Request rejected. Check the API key and server in Settings, Advanced.</string>
+    <string name="xboard_error_limit">Usage limit reached. Try again later.</string>
+    <string name="xboard_error_connection">Could not connect. Check your internet connection and the server address.</string>
+    <string name="xboard_gif_not_supported">This app does not accept GIFs from the keyboard</string>
+</resources>

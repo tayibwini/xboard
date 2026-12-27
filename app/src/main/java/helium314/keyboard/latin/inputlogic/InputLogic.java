@@ -33,6 +33,7 @@ import helium314.keyboard.keyboard.KeyboardElement;
 import helium314.keyboard.keyboard.KeyboardLayoutSet;
 import helium314.keyboard.keyboard.KeyboardSwitcher;
 import helium314.keyboard.keyboard.emoji.EmojiSearchActivity;
+import helium314.keyboard.xboard.XboardPanelActivity;
 import helium314.keyboard.keyboard.emoji.RecentEmojis;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.latin.CapsMode;
@@ -849,6 +850,15 @@ public final class InputLogic {
             case KeyCode.EMOJI_SEARCH:
                 commitTyped(sv, LastComposedWord.NOT_A_SEPARATOR);
                 mLatinIME.launchEmojiSearch();
+                break;
+            case KeyCode.GIF_PANEL:
+                commitTyped(sv, LastComposedWord.NOT_A_SEPARATOR);
+                XboardPanelActivity.launch(mLatinIME, XboardPanelActivity.MODE_GIF, null);
+                break;
+            case KeyCode.TRANSLATE_PANEL:
+                commitTyped(sv, LastComposedWord.NOT_A_SEPARATOR);
+                final CharSequence selection = mConnection.hasSelection() ? mConnection.getSelectedText(0) : null;
+                XboardPanelActivity.launch(mLatinIME, XboardPanelActivity.MODE_TRANSLATE, selection == null ? null : selection.toString());
                 break;
             case KeyCode.SEND_INTENT_ONE, KeyCode.SEND_INTENT_TWO, KeyCode.SEND_INTENT_THREE:
                 IntentUtils.handleSendIntentKey(mLatinIME, event.getKeyCode());

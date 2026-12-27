@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="gif" tools:keep="@string/gif">GIF</string>
+    <string name="translate" tools:keep="@string/translate">Terjemahkan</string>
+    <string name="xboard_online_category">GIF dan terjemahan (online)</string>
+    <string name="xboard_gif_enable">Pencarian GIF</string>
+    <string name="xboard_gif_enable_summary">Kata kunci dikirim ke KLIPY saat panel GIF dibuka</string>
+    <string name="xboard_klipy_key">API key KLIPY</string>
+    <string name="xboard_translate_enable">Terjemahan</string>
+    <string name="xboard_translate_enable_summary">Teks dikirim ke server terjemahan saat kamu mengetuk Terjemahkan</string>
+    <string name="xboard_translate_url">Server LibreTranslate</string>
+    <string name="xboard_translate_url_info">Alamat yang diawali https://</string>
+    <string name="xboard_translate_key">API key LibreTranslate</string>
+    <string name="xboard_powered_by_klipy">Powered by KLIPY</string>
+    <string name="xboard_search_klipy">Cari di KLIPY</string>
+    <string name="xboard_gif_consent">Pencarian GIF butuh internet. Yang kamu ketik di panel ini dikirim ke KLIPY. Ketikan biasa tetap di perangkatmu.</string>
+    <string name="xboard_translate_consent">Terjemahan butuh internet. Teks yang kamu terjemahkan di sini dikirim ke %s. Ketikan biasa tetap di perangkatmu.</string>
+    <string name="xboard_enable">Nyalakan</string>
+    <string name="xboard_gif_no_key">API key KLIPY belum diisi. Tambahkan di Setelan, Lanjutan.</string>
+    <string name="xboard_no_results">GIF tidak ditemukan</string>
+    <string name="xboard_translate_hint">Ketik teks untuk diterjemahkan</string>
+    <string name="xboard_insert">Sisipkan</string>
+    <string name="xboard_error_key">Permintaan ditolak. Cek API key dan server di Setelan, Lanjutan.</string>
+    <string name="xboard_error_limit">Batas pemakaian tercapai. Coba lagi nanti.</string>
+    <string name="xboard_error_connection">Gagal terhubung. Cek internet dan alamat server.</string>
+    <string name="xboard_gif_not_supported">Aplikasi ini tidak menerima GIF dari keyboard</string>
+</resources>

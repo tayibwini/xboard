@@ -17,13 +17,13 @@ import androidx.core.content.edit
 import helium314.keyboard.latin.R
 
 @Composable
-fun TextInputPreference(setting: Setting, default: String, info: String? = null, checkTextValid: (String) -> Boolean = { true }) {
+fun TextInputPreference(setting: Setting, default: String, info: String? = null, secret: Boolean = false, checkTextValid: (String) -> Boolean = { true }) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val prefs = LocalContext.current.prefs()
     Preference(
         name = setting.title,
         onClick = { showDialog = true },
-        description = prefs.getString(setting.key, default)?.takeIf { it.isNotEmpty() }
+        description = prefs.getString(setting.key, default)?.takeIf { it.isNotEmpty() }?.let { if (secret) "••••" + it.takeLast(4) else it }
     )
     if (showDialog) {
         TextInputDialog(
