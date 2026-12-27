@@ -46,6 +46,7 @@ import helium314.keyboard.keyboard.KeyboardLayoutSet;
 import helium314.keyboard.keyboard.KeyboardSwitcher;
 import helium314.keyboard.keyboard.MainKeyboardView;
 import helium314.keyboard.latin.common.ColorType;
+import helium314.keyboard.xboard.AutofillLabel;
 import helium314.keyboard.latin.common.Constants;
 import helium314.keyboard.latin.common.InputPointers;
 import helium314.keyboard.latin.define.DebugFlags;
@@ -1168,7 +1169,8 @@ public class LatinIME extends InputMethodService implements
             return false;
         }
 
-        final View inlineSuggestionView = InlineAutofillUtils.createView(inlineSuggestions, mDisplayContext);
+        final View inlineSuggestionView = AutofillLabel.addTo(
+                InlineAutofillUtils.createView(inlineSuggestions, mDisplayContext), getCurrentInputEditorInfo(), mDisplayContext);
 
         // Without this function the inline autofill suggestions will not be visible
         mHandler.cancelResumeSuggestions();
