@@ -153,10 +153,10 @@ private fun loadEmojiFile(emojiFileName: String, context: Context): List<String>
 const val EMOJI_HINT_LABEL = "◥"
 
 /** size of the touch area of emojis, relative to HeliBoard */
-private const val EMOJI_CELL_SCALE = 0.8f
+private const val EMOJI_CELL_SCALE = 1.04f
 
-/** size of the emoji within its touch area, resulting in emojis half the size of HeliBoard that can still be hit reliably */
-const val EMOJI_GLYPH_SCALE = 0.5f / EMOJI_CELL_SCALE
+/** size of the emoji within its touch area, resulting in emojis 65% the size of HeliBoard that can still be hit reliably */
+const val EMOJI_GLYPH_SCALE = 0.65f / EMOJI_CELL_SCALE
 
 private var defaultSkinTone: String? = null
 private val emojiDefaultVersions: MutableMap<String, String> = mutableMapOf()
