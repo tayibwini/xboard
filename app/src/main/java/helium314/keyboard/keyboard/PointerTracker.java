@@ -327,7 +327,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             if (sLastInputCode == Constants.CODE_SPACE) {
                 // no second space (would insert a period), but allow opening emojis quickly after finishing a word
                 if (!isClearlyInsideKey(key, x, y)
-                        || Settings.getValues().mTypingResponse == SettingsValues.RESPONSE_ACCURATE) return;
+                        || TouchModel.isErrorProne()) return;
                 altersCode = false;
             } else {
                 altersCode = true;
@@ -351,7 +351,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             sTypingTimeRecorder.onCodeInput(code, eventTime);
             sLastInputCode = code;
             if (!isKeyRepeat && usesTouchModel() && !Settings.getValues().mInputAttributes.mIsPasswordField)
-                TouchModel.onKeyTyped(key, x, y, mKeyDetector);
+                TouchModel.onKeyTyped(key, x, y, (int) (eventTime - mDownTime), mKeyDetector);
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
                 sListener.onTextInput(key.getOutputText());
             } else if (code != KeyCode.NOT_SPECIFIED) {
@@ -543,26 +543,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     }
 
     private boolean usesTouchModel() {
-        return Settings.getValues().mAdaptiveTouch && mKeyboard != null && mKeyboard.mId.getElement().isAlphabet()
+        return mKeyboard != null && mKeyboard.mId.getElement().isAlphabet()
                 && mKeyDetector.getKeyboard() == mKeyboard;
-    }
-
-    /** a finger moving to a different key within this time (milliseconds) is considered a sloppy tap */
-    private static int getQuickTapTimeout() {
-        return switch (Settings.getValues().mTypingResponse) {
-            case SettingsValues.RESPONSE_FAST -> 120;
-            case SettingsValues.RESPONSE_ACCURATE -> 280;
-            default -> 200;
-        };
-    }
-
-    /** a second tap at the same place within this time (milliseconds) is considered touch screen noise */
-    private static int getNoiseTimeout() {
-        return switch (Settings.getValues().mTypingResponse) {
-            case SettingsValues.RESPONSE_FAST -> 25;
-            case SettingsValues.RESPONSE_ACCURATE -> 60;
-            default -> sParams.mTouchNoiseThresholdTime;
-        };
     }
 
     private static int getDistance(final int x1, final int y1, final int x2, final int y2) {
@@ -708,7 +690,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
         // Naive up-to-down noise filter.
         final long deltaT = eventTime - mUpTime;
-        if (deltaT < getNoiseTimeout()) {
+        if (deltaT < TouchModel.getNoiseTimeout()) {
             final int distance = getDistance(x, y, mLastX, mLastY);
             if (distance < sParams.mTouchNoiseThresholdDistance) {
                 if (DEBUG_MODE)
@@ -734,8 +716,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
         // When typing with two thumbs, the next key is often pressed before the previous one is released. Type the
         // previous letter immediately instead of waiting, this way it appears faster and the order is always correct.
-        if (key != null && !key.isModifier() && !sGestureEnabler.shouldHandleGesture()
-                && Settings.getValues().mTypingResponse != SettingsValues.RESPONSE_ACCURATE) {
+        if (key != null && !key.isModifier() && !sGestureEnabler.shouldHandleGesture()) {
             sPointerTrackerQueue.releaseAllPointersOlderThan(this, eventTime);
         }
         sPointerTrackerQueue.add(this);
@@ -1298,7 +1279,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         // When typing fast, the finger often slips off the key before it is lifted. Without this, the letter would be
         // discarded (or replaced by its neighbor), though the key that was hit first is the intended one.
         if (!mIsAllowedDraggingFinger && !sGestureEnabler.shouldHandleGesture()
-                && eventTime - mDownTime < getQuickTapTimeout()) {
+                && eventTime - mDownTime < TouchModel.getQuickTapTimeout()) {
             return false;
         }
         // Here curKey points to the different key from newKey.

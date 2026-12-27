@@ -12,7 +12,8 @@ import helium314.keyboard.latin.settings.Settings
 /**
  * Learns how far the user typically hits from the center of the keys, and corrects the touch position accordingly.
  * Left, middle and right part of the keyboard are separate because thumbs are tilted differently, same for wide
- * keyboards (landscape). Only average offsets are stored, never what was typed.
+ * keyboards (landscape). Also adjusts the filters for unintentional touches to typing speed and frequency of mistakes.
+ * Only averages are stored, never what was typed.
  */
 object TouchModel {
     private const val FILE = "touch_model"
@@ -26,6 +27,31 @@ object TouchModel {
     /** taps further from the key center than this (relative to key size) are not representative */
     private const val MAX_OFFSET = 0.75f
     private const val SAVE_INTERVAL = 25
+    /** weight of a new letter for tap duration and mistakes */
+    private const val STYLE_LEARNING_RATE = 0.01f
+    private const val DEFAULT_TAP_DURATION = 100f
+    private const val DEFAULT_MISTAKE_RATE = 0.08f
+
+    /** average time in ms between touching and releasing a letter */
+    private var tapDuration = DEFAULT_TAP_DURATION
+    /** share of letters that are deleted right after typing */
+    private var mistakeRate = DEFAULT_MISTAKE_RATE
+
+    /** a finger moving to a different key within this time (ms) is considered a sloppy tap */
+    @JvmStatic
+    val quickTapTimeout: Int get() = (2 * tapDuration).toInt().coerceIn(120, 280)
+
+    /** a second tap at the same place within this time (ms) is considered touch screen noise */
+    @JvmStatic
+    val noiseTimeout: Int get() = when {
+        mistakeRate < 0.04f -> 30
+        mistakeRate > 0.12f -> 55
+        else -> 40
+    }
+
+    /** whether function keys next to letters should be protected more strictly while typing fast */
+    @JvmStatic
+    val isErrorProne: Boolean get() = mistakeRate > 0.12f
 
     private class Zone(var x: Float = 0f, var y: Float = 0f, var count: Int = 0)
     private class Sample(val zone: Zone, val x: Float, val y: Float)
@@ -34,14 +60,13 @@ object TouchModel {
     private var lastSample: Sample? = null
     private var unsaved = 0
 
-    /** number of taps learned, for display */
-    val sampleCount: Int get() = getZones()?.sumOf { it.count } ?: 0
-
     private fun preferences(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     private fun getZones(): Array<Zone>? {
         zones?.let { return it }
         val prefs = preferences(Settings.getCurrentContext() ?: return null)
+        tapDuration = prefs.getFloat("duration", DEFAULT_TAP_DURATION)
+        mistakeRate = prefs.getFloat("mistakes", DEFAULT_MISTAKE_RATE)
         return Array(2 * ZONES) {
             Zone(prefs.getFloat("x$it", 0f), prefs.getFloat("y$it", 0f), prefs.getInt("n$it", 0))
         }.also { zones = it }
@@ -70,16 +95,19 @@ object TouchModel {
         return if (isLetter(corrected) || corrected.code == Constants.CODE_SPACE) corrected else hitKey
     }
 
-    /** to be called for each key typed, [x] and [y] are the position where the finger touched the screen */
+    /** to be called for each key typed, [x] and [y] are the position where the finger touched the screen, [duration] is in ms */
     @JvmStatic
-    fun onKeyTyped(key: Key, x: Int, y: Int, detector: KeyDetector) {
+    fun onKeyTyped(key: Key, x: Int, y: Int, duration: Int, detector: KeyDetector) {
         if (key.code == KeyCode.DELETE) {
+            if (lastSample != null) mistakeRate += (1 - mistakeRate) * STYLE_LEARNING_RATE
             lastSample = null // the last letter was probably a mistake, don't learn from it
             return
         }
         lastSample?.let { learn(it) }
         lastSample = null
         if (!isLetter(key)) return
+        if (duration in 20..300)
+            tapDuration += (duration - tapDuration) * STYLE_LEARNING_RATE
         val touchX = detector.getTouchX(x)
         val zone = getZone(touchX, detector) ?: return
         val offsetX = (touchX - key.x - key.width / 2f) / key.width.coerceAtLeast(1)
@@ -90,6 +118,7 @@ object TouchModel {
 
     private fun learn(sample: Sample) {
         val zone = sample.zone
+        mistakeRate -= mistakeRate * STYLE_LEARNING_RATE
         zone.count++
         val rate = maxOf(LEARNING_RATE, 1f / zone.count)
         zone.x += (sample.x - zone.x) * rate
@@ -101,18 +130,13 @@ object TouchModel {
         val context = Settings.getCurrentContext() ?: return
         unsaved = 0
         preferences(context).edit {
+            putFloat("duration", tapDuration)
+            putFloat("mistakes", mistakeRate)
             zones?.forEachIndexed { i, zone ->
                 putFloat("x$i", zone.x)
                 putFloat("y$i", zone.y)
                 putInt("n$i", zone.count)
             }
         }
-    }
-
-    fun reset(context: Context) {
-        zones = null
-        lastSample = null
-        unsaved = 0
-        preferences(context).edit { clear() }
     }
 }
