@@ -32,6 +32,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +54,8 @@ import helium314.keyboard.latin.utils.BackButton
 import helium314.keyboard.latin.utils.CloseIcon
 import helium314.keyboard.latin.utils.SearchIcon
 import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.PreferenceGroup
+import helium314.keyboard.settings.preferences.PreferenceGroupItem
 
 @Composable
 fun SearchSettingsScreen(
@@ -73,15 +76,22 @@ fun SearchSettingsScreen(
                     Column(
                         Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
                     ) {
+                        // category titles are resource ids, everything between two titles is one card
+                        val groups = mutableListOf<Pair<Int?, MutableList<Any?>>>(null to mutableListOf())
                         settings.forEach {
-                            if (it is Int) {
-                                PreferenceCategory(stringResource(it))
-                            } else {
-                                // this only animates appearing prefs
-                                // a solution would be using a list(visible to key)
-                                AnimatedVisibility(visible = it != null) {
-                                    if (it != null)
-                                        SettingsActivity.settingsContainer[it]?.Preference()
+                            if (it is Int) groups.add(it to mutableListOf())
+                            else groups.last().second.add(it)
+                        }
+                        groups.forEach { (category, items) ->
+                            if (category != null) PreferenceCategory(stringResource(category))
+                            if (items.isNotEmpty()) PreferenceGroup {
+                                items.forEach {
+                                    // this only animates appearing prefs
+                                    // a solution would be using a list(visible to key)
+                                    AnimatedVisibility(visible = it != null) {
+                                        if (it != null)
+                                            PreferenceGroupItem { SettingsActivity.settingsContainer[it]?.Preference() }
+                                    }
                                 }
                             }
                         }
@@ -139,12 +149,13 @@ fun <T: Any?> SearchScreen(
                 else onClickBack()
             }
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.background,
             ) {
                 Column {
                     TopAppBar(
                         title = title,
                         windowInsets = WindowInsets(0),
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                         navigationIcon = {
                             BackButton {
                                 if (showSearch) setShowSearch(false)

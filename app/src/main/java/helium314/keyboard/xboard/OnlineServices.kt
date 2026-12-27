@@ -21,6 +21,9 @@ object OnlinePrefs {
     const val TRANSLATE_KEY = "xboard_translate_api_key"
     const val TRANSLATE_TARGET = "xboard_translate_target"
 
+    /** never written to backup files */
+    val SECRETS = setOf(KLIPY_KEY, TRANSLATE_KEY)
+
     const val DEFAULT_TRANSLATE_URL = "https://libretranslate.com"
     const val DEFAULT_TRANSLATE_TARGET = "en"
 

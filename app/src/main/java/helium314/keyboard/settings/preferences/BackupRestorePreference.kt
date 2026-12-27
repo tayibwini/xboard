@@ -29,6 +29,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.xboard.OnlinePrefs
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
@@ -287,7 +288,7 @@ private fun settingsToJsonStream(settings: Map<String?, Any?>, out: OutputStream
     val ints = settings.filter { it.key is String && it.value is Int } as Map<String, Int>
     val longs = settings.filter { it.key is String && it.value is Long } as Map<String, Long>
     val floats = settings.filter { it.key is String && it.value is Float } as Map<String, Float>
-    val strings = settings.filter { it.key is String && it.value is String } as Map<String, String>
+    val strings = settings.filter { it.key is String && it.value is String && it.key !in OnlinePrefs.SECRETS } as Map<String, String>
     val stringSets = settings.filter { it.key is String && it.value is Set<*> } as Map<String, Set<String>>
     // now write
     out.write("boolean settings\n".toByteArray())

@@ -12,7 +12,9 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -127,6 +129,8 @@ class XboardPanelActivity : ComponentActivity() {
         KeyboardSwitcher.getInstance().resetKeyboardStateToAlphabet()
         enableEdgeToEdge()
         val isGif = intent.getStringExtra(MODE_KEY) == MODE_GIF
+        // translated text may be private, keep it out of screenshots and the recent apps list
+        if (!isGif) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         val initialText = intent.getStringExtra(TEXT_KEY).orEmpty()
         setContent {
             LocalContext.current.setTheme(KeyboardTheme.getKeyboardTheme(this).mStyleId)
@@ -274,7 +278,7 @@ class XboardPanelActivity : ComponentActivity() {
                 try {
                     decode(this@XboardPanelActivity, GifService.loadPreview(gif))
                 } catch (e: Exception) {
-                    Log.w(TAG, "could not load preview", e)
+                    Log.w(TAG, "could not load preview: ${e.javaClass.simpleName}")
                     null
                 }
             }
@@ -428,7 +432,7 @@ class XboardPanelActivity : ComponentActivity() {
     }
 
     private fun errorText(e: Exception): String {
-        Log.w(TAG, "online request failed", e)
+        Log.w(TAG, "online request failed: ${e.javaClass.simpleName}") // no details, urls contain the API key
         return when ((e as? HttpException)?.code) {
             400, 401, 403 -> getString(R.string.xboard_error_key)
             429 -> getString(R.string.xboard_error_limit)
@@ -451,6 +455,10 @@ class XboardPanelActivity : ComponentActivity() {
 
         @JvmStatic
         fun launch(context: Context, mode: String, text: String?) {
+            if (Settings.getValues().mInputAttributes.mIsPasswordField) {
+                Toast.makeText(context, R.string.xboard_blocked_in_password, Toast.LENGTH_SHORT).show()
+                return
+            }
             context.startActivity(Intent(context, XboardPanelActivity::class.java)
                 .putExtra(MODE_KEY, mode).putExtra(TEXT_KEY, text)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK))

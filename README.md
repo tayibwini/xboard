@@ -18,6 +18,13 @@ Dua fitur ini butuh internet dan mati sampai dinyalakan. Ketikan biasa tidak dik
 - **GIF** memakai [KLIPY](https://klipy.com). Isi API key di Setelan > Lanjutan, atau lewat secret `KLIPY_API_KEY` saat build (key di dalam APK bisa diekstrak orang).
 - **Terjemahan** memakai server [LibreTranslate](https://libretranslate.com), bisa server sendiri. Teks dikirim hanya saat tombol Terjemahkan ditekan.
 
+## Keamanan
+
+- Hanya koneksi HTTPS, dan hanya untuk panel GIF dan terjemahan
+- Panel GIF dan terjemahan diblokir di kolom kata sandi
+- Backup otomatis Android dimatikan; API key tidak ikut di file backup manual maupun log
+- Panel terjemahan tidak muncul di screenshot
+
 ## Build
 
 Jalankan manual lewat **Actions > Build APK > Run workflow**. Unduh hasilnya dari artifact `Xboard-apk`.

@@ -31,7 +31,8 @@ fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit
         )
     }
     MaterialTheme(
-        colorScheme = colorScheme,
+        // slightly tinted page, so the cards of PreferenceGroup stand out
+        colorScheme = colorScheme.copy(background = colorScheme.surfaceContainer),
         typography = Typography(
             titleLarge = material3.titleLarge.copy(fontWeight = FontWeight.Bold),
             titleMedium = material3.titleMedium.copy(fontWeight = FontWeight.Bold),
