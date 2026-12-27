@@ -2,6 +2,9 @@
 package helium314.keyboard.settings.preferences
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,12 +55,12 @@ fun ReorderSwitchPreference(setting: Setting, default: String) {
             title = { Text(setting.title) },
             displayItem = { item ->
                 var checked by rememberSaveable { mutableStateOf(item.state) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     KeyboardIconsSet.instance.GetIconOrEmpty(item.name)
                     val text = item.name.lowercase().getStringResourceOrName("", ctx)
                     val actualText = if (text != item.name.lowercase()) text
                         else item.name.lowercase().getStringResourceOrName("popup_keys_", ctx)
-                    Text(actualText, Modifier.weight(1f))
+                    Text(actualText, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     Switch(
                         checked = checked,
                         onCheckedChange = { item.state = it; checked = it }

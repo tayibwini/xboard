@@ -63,10 +63,13 @@ fun PreferenceGroup(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun PreferenceGroupItem(content: @Composable () -> Unit) {
+fun PreferenceGroupItem(isFirst: Boolean = false, isLast: Boolean = false, content: @Composable () -> Unit) {
+    val top = if (isFirst) 24.dp else 6.dp
+    val bottom = if (isLast) 24.dp else 6.dp
     Box(
-        Modifier.fillMaxWidth().padding(vertical = 1.dp).clip(RoundedCornerShape(6.dp))
-            .background(MaterialTheme.colorScheme.surfaceBright)
+        Modifier.fillMaxWidth().padding(vertical = 1.dp).clip(RoundedCornerShape(top, top, bottom, bottom))
+            .background(MaterialTheme.colorScheme.surfaceBright).heightIn(min = 60.dp),
+        contentAlignment = Alignment.CenterStart
     ) { content() }
 }
 

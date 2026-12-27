@@ -79,7 +79,7 @@ fun DictionaryScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier
                         .clickable { showAddDictDialog = true }
-                        .padding(vertical = 4.dp, horizontal = 16.dp)
+                        .padding(vertical = 12.dp, horizontal = 16.dp)
                         .fillMaxWidth()
                 ) {
                     Text(
@@ -91,7 +91,7 @@ fun DictionaryScreen(
                 Column(
                     Modifier
                         .clickable { selectedLocale = locale }
-                        .padding(vertical = 6.dp, horizontal = 16.dp)
+                        .padding(vertical = 12.dp, horizontal = 16.dp)
                         .fillMaxWidth()
                 ) {
                     val (dicts, hasInternal) = getUserAndInternalDictionaries(ctx, locale)

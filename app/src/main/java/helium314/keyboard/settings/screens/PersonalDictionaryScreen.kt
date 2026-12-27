@@ -73,7 +73,7 @@ fun PersonalDictionaryScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { selectedWord = it }
-                    .padding(vertical = 6.dp, horizontal = 16.dp)
+                    .padding(vertical = 12.dp, horizontal = 16.dp)
             ) {
                 Column {
                     Text(it.word, style = MaterialTheme.typography.bodyLarge)

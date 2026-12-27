@@ -19,6 +19,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import helium314.keyboard.settings.preferences.PreferenceGroupItem
+import helium314.keyboard.settings.preferences.PreferenceGroup
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -114,14 +118,17 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                                 TopAppBar(
                                     title = { Text(stringResource(R.string.android_spell_checker_settings)) },
                                     windowInsets = WindowInsets(0),
+                                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                                     navigationIcon = {
                                         BackButton { this@SettingsActivity.finish() }
                                     },
                                 )
-                                settingsContainer[Settings.PREF_USE_CONTACTS]!!.Preference()
-                                settingsContainer[Settings.PREF_USE_APPS]!!.Preference()
-                                settingsContainer[Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE]!!.Preference()
-                                settingsContainer[Settings.PREF_SPELLCHECK_SUGGEST]!!.Preference()
+                                PreferenceGroup {
+                                    listOf(
+                                        Settings.PREF_USE_CONTACTS, Settings.PREF_USE_APPS,
+                                        Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE, Settings.PREF_SPELLCHECK_SUGGEST
+                                    ).forEach { PreferenceGroupItem { settingsContainer[it]!!.Preference() } }
+                                }
                             }
                         }
                     else if (showWelcomeWizard) {

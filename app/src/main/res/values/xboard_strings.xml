@@ -26,4 +26,5 @@
     <string name="xboard_error_connection">Could not connect. Check your internet connection and the server address.</string>
     <string name="xboard_gif_not_supported">This app does not accept GIFs from the keyboard</string>
     <string name="xboard_blocked_in_password">Not available in password fields</string>
+    <string name="xboard_clipboard_empty">Clipboard is empty</string>
 </resources>

@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -69,11 +70,15 @@ fun <T: Any> ReorderDialog(
                         key = getKey(item)
                     ) { dragging ->
                         val elevation by animateDpAsState(if (dragging) 4.dp else 0.dp)
-                        Surface(shadowElevation = elevation) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (dragging) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
+                            shadowElevation = elevation
+                        ) {
                             Row(
                                 modifier = Modifier
                                     .longPressDraggableHandle()
-                                    .heightIn(min = 36.dp),
+                                    .heightIn(min = 48.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(

@@ -161,7 +161,7 @@ fun ColorsScreen(
             },
             stringResource(R.string.copy_to_clipboard) to {
                 val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("HeliBoard theme", getColorString(prefs, newThemeName.text)))
+                cm.setPrimaryClip(ClipData.newPlainText("Xboard theme", getColorString(prefs, newThemeName.text)))
             },
         ),
         onClickBack = onClickBack,
@@ -176,6 +176,7 @@ fun ColorsScreen(
             if (colorSetting == null)
                 Text( // not a colorSetting, but still best done as part of the list
                     stringResource(R.string.all_colors_warning),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -183,13 +184,13 @@ fun ColorsScreen(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
                         .clickable { chosenColorString = Json.encodeToString(colorSetting) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
                     Spacer(
                         modifier = Modifier
                             .background(Color(colorSetting.displayColor()), shape = CircleShape)
-                            .size(50.dp)
+                            .size(40.dp)
                     )
                     Column(Modifier
                         .weight(1f)
