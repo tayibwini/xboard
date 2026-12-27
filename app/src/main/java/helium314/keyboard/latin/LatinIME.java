@@ -1556,8 +1556,15 @@ public class LatinIME extends InputMethodService implements
     // todo: see also the comment for clearNavigationBarColor
     private void setNavigationBarColor() {
         final SettingsValues settingsValues = mSettings.getCurrent();
-        if (!settingsValues.mCustomNavBarColor)
+        if (!settingsValues.mCustomNavBarColor) {
+            // since Android 15 the keyboard is drawn behind the navigation bar, so its icons need to match anyway
+            final Window imeWindow = getWindow().getWindow();
+            if (Build.VERSION.SDK_INT >= 35 && imeWindow != null) {
+                WindowCompat.getInsetsController(imeWindow, imeWindow.getDecorView()).setAppearanceLightNavigationBars(
+                        ColorUtilKt.isBrightColor(settingsValues.mColors.get(ColorType.NAVIGATION_BAR)));
+            }
             return;
+        }
         final int color = settingsValues.mColors.get(ColorType.NAVIGATION_BAR);
         final Window window = getWindow().getWindow();
         if (window == null)

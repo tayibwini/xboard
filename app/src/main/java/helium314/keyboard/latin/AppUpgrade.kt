@@ -721,6 +721,11 @@ private object AppUpgrade {
             val old = prefs.getFloat(Settings.PREF_EMOJI_FONT_SCALE, 1f)
             prefs.edit { putFloat(Settings.PREF_EMOJI_FONT_SCALE, (old / 1.3f).coerceIn(0.5f, 1.5f)) }
         }
+        if (oldVersion == 4304 && prefs.contains(Settings.PREF_FONT_SCALE)) {
+            // 90% in Xboard 1.1.2 is the new 100%
+            val old = prefs.getFloat(Settings.PREF_FONT_SCALE, 1f)
+            prefs.edit { putFloat(Settings.PREF_FONT_SCALE, (old / 0.9f).coerceIn(0.5f, 1.5f)) }
+        }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }

@@ -7,9 +7,9 @@ Xboard adalah fork dari [HeliBoard](https://github.com/HeliBorg/HeliBoard) (berb
 ## Yang diubah dari HeliBoard
 
 - Nama, ikon, dan package ID (`io.github.tayibwini.xboard`)
-- Default: tombol membulat dengan border, warna mengikuti wallpaper (Android 12+), palet terang/gelap baru
-- Default: tombol emoji di baris bawah, mikrofon di samping saran, getar aktif, riwayat clipboard 60 menit
-- Toolbar: emoji, clipboard, setelan, satu tangan, mengambang, layar terpisah, undo/redo, pilih semua, salin, tempel
+- Default: gaya Material tanpa border, warna mengikuti wallpaper (Android 12+), baris angka aktif, toolbar selalu tampil
+- Default: koreksi otomatis dan getar mati, riwayat clipboard tanpa batas waktu
+- Panel emoji, clipboard, dan setelan dirapikan; keyboard menyesuaikan diri dengan cara mengetik pengguna
 
 ## GIF dan terjemahan
 
