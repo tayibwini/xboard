@@ -23,6 +23,7 @@ Dua fitur ini butuh internet dan mati sampai dinyalakan. Ketikan biasa tidak dik
 - Hanya koneksi HTTPS, dan hanya untuk panel GIF dan terjemahan
 - Panel GIF dan terjemahan diblokir di kolom kata sandi
 - Backup otomatis Android dimatikan; API key tidak ikut di file backup manual maupun log
+- Penyesuaian sentuhan hanya menyimpan rata-rata posisi ketukan di perangkat, dan tidak belajar di kolom kata sandi
 - Panel terjemahan tidak muncul di screenshot
 
 ## Build

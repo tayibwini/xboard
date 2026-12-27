@@ -4,8 +4,13 @@ package helium314.keyboard.settings.screens
 import android.content.Context
 import android.media.AudioManager
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -16,12 +21,16 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.preferences.ListPreference
+import helium314.keyboard.settings.preferences.Preference
+import helium314.keyboard.xboard.TouchModel
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.preferences.ReorderSwitchPreference
 import helium314.keyboard.settings.SearchSettingsScreen
@@ -62,6 +71,11 @@ fun PreferencesScreen(
             Settings.PREF_KEYPRESS_SOUND_VOLUME else null,
         Settings.PREF_SAVE_SUBTYPE_PER_APP,
         Settings.PREF_SHOW_EMOJI_DESCRIPTIONS,
+        R.string.xboard_accuracy_category,
+        Settings.PREF_TYPING_RESPONSE,
+        Settings.PREF_KEY_LONGPRESS_TIMEOUT,
+        Settings.PREF_ADAPTIVE_TOUCH,
+        if (prefs.getBoolean(Settings.PREF_ADAPTIVE_TOUCH, Defaults.PREF_ADAPTIVE_TOUCH)) RESET_TOUCH_MODEL else null,
         R.string.settings_category_additional_keys,
         Settings.PREF_SHOW_NUMBER_ROW,
         if (SubtypeSettings.getEnabledSubtypes(true).any { it.locale().language in localesWithLocalizedNumberRow })
@@ -91,7 +105,35 @@ fun PreferencesScreen(
     )
 }
 
+private const val RESET_TOUCH_MODEL = "reset_touch_model"
+
 fun createPreferencesSettings(context: Context) = listOf(
+    Setting(context, Settings.PREF_TYPING_RESPONSE, R.string.xboard_typing_response, R.string.xboard_typing_response_summary) { setting ->
+        val items = listOf(
+            stringResource(R.string.xboard_response_fast) to SettingsValues.RESPONSE_FAST,
+            stringResource(R.string.xboard_response_balanced) to SettingsValues.RESPONSE_BALANCED,
+            stringResource(R.string.xboard_response_accurate) to SettingsValues.RESPONSE_ACCURATE,
+        )
+        ListPreference(setting, items, Defaults.PREF_TYPING_RESPONSE, description = setting.description)
+    },
+    Setting(context, Settings.PREF_ADAPTIVE_TOUCH, R.string.xboard_adaptive_touch, R.string.xboard_adaptive_touch_summary) {
+        SwitchPreference(it, Defaults.PREF_ADAPTIVE_TOUCH)
+    },
+    Setting(context, RESET_TOUCH_MODEL, R.string.xboard_reset_touch) { setting ->
+        val ctx = LocalContext.current
+        var showDialog by rememberSaveable { mutableStateOf(false) }
+        Preference(
+            name = setting.title,
+            description = stringResource(R.string.xboard_reset_touch_summary, TouchModel.sampleCount),
+            onClick = { showDialog = true }
+        )
+        if (showDialog) ConfirmationDialog(
+            onDismissRequest = { showDialog = false },
+            onConfirmed = { TouchModel.reset(ctx) },
+            title = { Text(setting.title) },
+            content = { Text(stringResource(R.string.xboard_reset_touch_confirm)) }
+        )
+    },
     Setting(context, Settings.PREF_SAVE_SUBTYPE_PER_APP, R.string.save_subtype_per_app) {
         SwitchPreference(it, Defaults.PREF_SAVE_SUBTYPE_PER_APP)
     },

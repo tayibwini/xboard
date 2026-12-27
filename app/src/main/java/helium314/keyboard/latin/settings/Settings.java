@@ -113,6 +113,8 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_FLOATING_POS_Y_PREFIX = "floating_pos_y";
     public static final String PREF_FONT_SCALE = "font_scale";
     public static final String PREF_HINT_FONT_SCALE = "hint_font_scale";
+    public static final String PREF_TYPING_RESPONSE = "typing_response";
+    public static final String PREF_ADAPTIVE_TOUCH = "adaptive_touch";
     public static final String PREF_FONT_WEIGHT = "font_weight";
     public static final String PREF_EMOJI_FONT_SCALE = "emoji_font_scale";
     public static final String PREF_EMOJI_KEY_FIT = "emoji_key_fit";

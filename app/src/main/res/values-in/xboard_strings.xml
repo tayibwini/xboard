@@ -61,4 +61,15 @@
     <string name="xboard_font_weight_light">Tipis</string>
     <string name="xboard_font_weight_normal">Normal</string>
     <string name="xboard_font_weight_medium">Agak tebal</string>
+    <string name="xboard_accuracy_category">Akurasi mengetik</string>
+    <string name="xboard_typing_response">Respons ketikan</string>
+    <string name="xboard_typing_response_summary">Cepat menampilkan huruf secepat mungkin. Akurat lebih banyak mengabaikan sentuhan tidak sengaja.</string>
+    <string name="xboard_response_fast">Cepat</string>
+    <string name="xboard_response_balanced">Seimbang (disarankan)</string>
+    <string name="xboard_response_accurate">Akurat</string>
+    <string name="xboard_adaptive_touch">Sesuaikan dengan jari saya</string>
+    <string name="xboard_adaptive_touch_summary">Mempelajari posisi ketukanmu dan mengoreksi yang sedikit meleset. Hanya rata-rata posisi yang disimpan di HP ini.</string>
+    <string name="xboard_reset_touch">Reset hasil belajar</string>
+    <string name="xboard_reset_touch_summary">%d ketukan dipelajari</string>
+    <string name="xboard_reset_touch_confirm">Xboard akan mulai mempelajari kebiasaan mengetikmu dari awal.</string>
 </resources>

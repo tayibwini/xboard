@@ -143,6 +143,11 @@ public class SettingsValues {
     public final float mHintFontSizeMultiplier;
     public final float mFontSizeMultiplierEmoji;
     public final boolean mEmojiKeyFit;
+    public static final int RESPONSE_FAST = 0;
+    public static final int RESPONSE_BALANCED = 1;
+    public static final int RESPONSE_ACCURATE = 2;
+    public final int mTypingResponse;
+    public final boolean mAdaptiveTouch;
     public final PunctuationSuggestions mPunctuationSuggestions;
     public final boolean mIsFloatingKeyboard;
     public final int mFloatingWidth;
@@ -337,6 +342,8 @@ public class SettingsValues {
         mFontSizeMultiplier = prefs.getFloat(Settings.PREF_FONT_SCALE, Defaults.PREF_FONT_SCALE);
         mHintFontSizeMultiplier = mShowsHints ? prefs.getFloat(Settings.PREF_HINT_FONT_SCALE, Defaults.PREF_HINT_FONT_SCALE) : 1;
         mFontSizeMultiplierEmoji = prefs.getFloat(Settings.PREF_EMOJI_FONT_SCALE, Defaults.PREF_EMOJI_FONT_SCALE);
+        mTypingResponse = prefs.getInt(Settings.PREF_TYPING_RESPONSE, Defaults.PREF_TYPING_RESPONSE);
+        mAdaptiveTouch = prefs.getBoolean(Settings.PREF_ADAPTIVE_TOUCH, Defaults.PREF_ADAPTIVE_TOUCH);
         mEmojiKeyFit = prefs.getBoolean(Settings.PREF_EMOJI_KEY_FIT, Defaults.PREF_EMOJI_KEY_FIT);
         mPunctuationSuggestions = Settings.readPunctuationSuggestions(context);
     }
