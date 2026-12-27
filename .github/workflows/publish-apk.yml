@@ -1,0 +1,37 @@
+name: Publish APK
+
+# puts the APK of a finished "Build APK" run on the releases page, so it can be downloaded without a zip
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: ID of the finished build
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Download, verify and publish
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" -n Xboard-apk -D out
+          APK=$(find out -name '*-release.apk' | head -1)
+          test -n "$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -c 4 "$APK"
+          "$BT/apksigner" verify --print-certs "$APK" | tee cert.txt
+          INFO=$("$BT/aapt2" dump badging "$APK" | grep -E "^package|dkVersion|^native-code")
+          VERSION=$(echo "$INFO" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          SHA=$(gh run view "$RUN_ID" --json headSha -q .headSha)
+          { echo '```'; echo "$INFO"; grep -i "SHA-256" cert.txt; sha256sum "$APK" | cut -d' ' -f1; echo '```'; } > notes.md
+          gh release create "v$VERSION" "$APK" --target "$SHA" --title "Xboard $VERSION" --notes-file notes.md \
+            || gh release upload "v$VERSION" "$APK" --clobber
