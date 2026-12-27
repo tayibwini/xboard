@@ -120,6 +120,9 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     // when new {@link Keyboard} is set by {@link #setKeyDetector(KeyDetector)}.
     private KeyDetector mKeyDetector = new KeyDetector();
     private Keyboard mKeyboard;
+    /** a finger moving to a different key within this time (milliseconds) is considered a sloppy tap */
+    private static final int QUICK_TAP_TIMEOUT = 200;
+
     /** code of the most recent key input, see {@link #callListenerOnCodeInput} */
     private static int sLastInputCode = Constants.NOT_A_CODE;
 
@@ -1258,6 +1261,12 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
         if (curKey == null /* && newKey != null */) {
             return true;
+        }
+        // When typing fast, the finger often slips off the key before it is lifted. Without this, the letter would be
+        // discarded (or replaced by its neighbor), though the key that was hit first is the intended one.
+        if (!mIsAllowedDraggingFinger && !sGestureEnabler.shouldHandleGesture()
+                && eventTime - mDownTime < QUICK_TAP_TIMEOUT) {
+            return false;
         }
         // Here curKey points to the different key from newKey.
         final int keyHysteresisDistanceSquared = mKeyDetector.getKeyHysteresisDistanceSquared(mIsInSlidingKeyInput);

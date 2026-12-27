@@ -99,7 +99,10 @@ class ClipboardHistoryView @JvmOverloads constructor(
             placeholderView = this@ClipboardHistoryView.placeholderView
         }
         val clipboardStrip = KeyboardSwitcher.getInstance().clipboardStrip!!
+        val spacer = clipboardStrip.findViewById<View>(R.id.clipboard_strip_spacer)
+        clipboardStrip.removeView(spacer)
         getEnabledClipboardToolbarKeys(context.prefs()).forEach {
+            if (it == ToolbarKey.CLOSE_HISTORY) clipboardStrip.addView(spacer)
             val key = createToolbarKey(context, it)
             clipboardStrip.addView(key)
             key.setOnClickListener(this@ClipboardHistoryView)
@@ -108,6 +111,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             colors.setBackground(key, ColorType.STRIP_BACKGROUND)
             toolbarKeys.add(key)
         }
+        if (spacer.parent == null) clipboardStrip.addView(spacer)
     }
 
     private fun setupClipKey(params: KeyDrawParams) {
@@ -156,7 +160,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
         val params = KeyDrawParams()
         params.updateParams(clipboardLayoutParams.bottomRowKeyboardHeight, keyVisualAttr)
         val settings = Settings.getInstance()
-        KeyboardTypeface.customTypeface()?.let { params.mTypeface = it }
+        params.mTypeface = KeyboardTypeface.resolve(null, params.mTypeface)
         setupClipKey(params)
         setupBottomRowKeyboard(editorInfo, keyboardActionListener)
 

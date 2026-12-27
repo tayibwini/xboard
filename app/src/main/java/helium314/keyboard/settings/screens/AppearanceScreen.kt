@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.keyboard.KeyboardTypeface
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults
@@ -86,6 +87,7 @@ fun AppearanceScreen(
         Settings.PREF_SIDE_PADDING_SCALE_PREFIX,
         Settings.PREF_SPACE_BAR_TEXT,
         SettingsWithoutKey.CUSTOM_FONT,
+        Settings.PREF_FONT_WEIGHT,
         Settings.PREF_FONT_SCALE,
         if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS)) Settings.PREF_HINT_FONT_SCALE else null,
         SettingsWithoutKey.CUSTOM_EMOJI_FONT,
@@ -317,6 +319,18 @@ fun createAppearanceSettings(context: Context) = listOf(
             range = 0.5f..1.5f,
             description = { "${(100 * it).toInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_FONT_WEIGHT, R.string.xboard_font_weight, R.string.xboard_font_weight_summary) { setting ->
+        val items = listOf(
+            stringResource(R.string.xboard_font_weight_thin) to 200,
+            stringResource(R.string.xboard_font_weight_light) to 300,
+            stringResource(R.string.xboard_font_weight_normal) to 400,
+            stringResource(R.string.xboard_font_weight_medium) to 500,
+        )
+        ListPreference(setting, items, Defaults.PREF_FONT_WEIGHT, description = setting.description) {
+            KeyboardTypeface.clearCache()
+            KeyboardSwitcher.getInstance().setThemeNeedsReload()
+        }
     },
     Setting(context, Settings.PREF_HINT_FONT_SCALE, R.string.prefs_hint_font_scale) { setting ->
         SliderPreference(

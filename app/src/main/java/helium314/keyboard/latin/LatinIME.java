@@ -86,6 +86,7 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.WindowCompat;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
@@ -1573,6 +1574,8 @@ public class LatinIME extends InputMethodService implements
         } else {
             view.setSystemUiVisibility(mOriginalNavBarFlags & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         }
+        // the flags above are ignored on recent Android versions
+        WindowCompat.getInsetsController(window, view).setAppearanceLightNavigationBars(ColorUtilKt.isBrightColor(color));
     }
 
     // todo: at API >= 35 we should rather draw a background behind the bars
@@ -1592,6 +1595,8 @@ public class LatinIME extends InputMethodService implements
             return;
         final View view = window.getDecorView();
         view.setSystemUiVisibility(mOriginalNavBarFlags);
+        WindowCompat.getInsetsController(window, view)
+                .setAppearanceLightNavigationBars((mOriginalNavBarFlags & View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) != 0);
     }
 
     // On HUAWEI devices with Android 12: a white bar may appear in landscape mode (issue #231)

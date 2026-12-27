@@ -27,4 +27,10 @@
     <string name="xboard_gif_not_supported">This app does not accept GIFs from the keyboard</string>
     <string name="xboard_blocked_in_password">Not available in password fields</string>
     <string name="xboard_clipboard_empty">Clipboard is empty</string>
+    <string name="xboard_font_weight">Font thickness</string>
+    <string name="xboard_font_weight_summary">Has no effect when a custom font is used</string>
+    <string name="xboard_font_weight_thin">Thin</string>
+    <string name="xboard_font_weight_light">Light</string>
+    <string name="xboard_font_weight_normal">Normal</string>
+    <string name="xboard_font_weight_medium">Medium</string>
 </resources>

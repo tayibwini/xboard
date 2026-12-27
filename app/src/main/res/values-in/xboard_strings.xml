@@ -55,4 +55,10 @@
     <string name="folded">Terlipat</string>
     <string name="spell_check_suggestions_summary">Tampilkan saran saat kata bergaris merah dipilih. Xboard harus menjadi pemeriksa ejaan bawaan.</string>
     <string name="timestamp_description">Tombol timestamp bisa ditambahkan lewat tata letak kustom dengan tombol \'timestamp\' atau kode -10043</string>
+    <string name="xboard_font_weight">Ketebalan font</string>
+    <string name="xboard_font_weight_summary">Tidak berlaku jika memakai font sendiri</string>
+    <string name="xboard_font_weight_thin">Sangat tipis</string>
+    <string name="xboard_font_weight_light">Tipis</string>
+    <string name="xboard_font_weight_normal">Normal</string>
+    <string name="xboard_font_weight_medium">Agak tebal</string>
 </resources>
