@@ -90,6 +90,10 @@ fun getEmojiKeyDimensions(params: KeyboardParams, context: Context): Pair<Float,
         keyWidth *= Settings.getValues().mFontSizeMultiplierEmoji
         keyHeight *= Settings.getValues().mFontSizeMultiplierEmoji
     }
+    if (params.mId.element != KeyboardElement.EMOJI_EMOTICONS) { // text emoticons need the full width
+        keyWidth *= EMOJI_CELL_SCALE
+        keyHeight *= EMOJI_CELL_SCALE
+    }
     return keyWidth to keyHeight
 }
 
@@ -147,6 +151,12 @@ private fun loadEmojiFile(emojiFileName: String, context: Context): List<String>
     context.assets.open("emoji/$emojiFileName").reader().use { it.readLines() }
 
 const val EMOJI_HINT_LABEL = "◥"
+
+/** size of the touch area of emojis, relative to HeliBoard */
+private const val EMOJI_CELL_SCALE = 0.8f
+
+/** size of the emoji within its touch area, resulting in emojis half the size of HeliBoard that can still be hit reliably */
+const val EMOJI_GLYPH_SCALE = 0.5f / EMOJI_CELL_SCALE
 
 private var defaultSkinTone: String? = null
 private val emojiDefaultVersions: MutableMap<String, String> = mutableMapOf()

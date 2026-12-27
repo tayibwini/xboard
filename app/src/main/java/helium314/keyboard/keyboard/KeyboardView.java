@@ -392,7 +392,9 @@ public class KeyboardView extends View {
         final String label = key.getLabel();
         if (label != null) {
             paint.setTypeface(KeyboardTypeface.resolve(label, key.selectTypeface(params)));
-            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier);
+            final float emojiScale = this instanceof EmojiPageKeyboardView && StringUtilsKt.isEmoji(label)
+                    ? EmojiParserKt.EMOJI_GLYPH_SCALE : 1f;
+            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier * emojiScale);
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
 
