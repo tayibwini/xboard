@@ -3,7 +3,12 @@
 package helium314.keyboard.keyboard.clipboard
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -11,12 +16,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import helium314.keyboard.latin.ClipboardHistoryEntry
 import helium314.keyboard.latin.ClipboardHistoryManager
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
+import kotlin.math.roundToInt
 
 class ClipboardAdapter(
        val clipboardLayoutParams: ClipboardLayoutParams,
@@ -43,6 +50,19 @@ class ClipboardAdapter(
 
     private fun getItem(position: Int) = clipboardHistoryManager?.getHistoryEntry(position)
 
+    /** outlined card, so entries can be told apart even if key borders are disabled */
+    private fun createCardBackground(context: Context): Drawable {
+        val colors = Settings.getValues().mColors
+        val density = context.resources.displayMetrics.density
+        val textColor = colors.get(ColorType.KEY_TEXT)
+        val card = GradientDrawable().apply {
+            cornerRadius = 12 * density
+            setColor(colors.get(ColorType.KEY_BACKGROUND))
+            setStroke(density.roundToInt().coerceAtLeast(1), ColorUtils.setAlphaComponent(textColor, 50))
+        }
+        return RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(textColor, 40)), card, null)
+    }
+
     override fun getItemCount() = clipboardHistoryManager?.getHistorySize() ?: 0
 
     inner class ViewHolder(
@@ -58,10 +78,9 @@ class ClipboardAdapter(
                 setOnClickListener(this@ViewHolder)
                 setOnTouchListener(this@ViewHolder)
                 setOnLongClickListener(this@ViewHolder)
-                setBackgroundResource(itemBackgroundId)
+                background = createCardBackground(context)
                 isHapticFeedbackEnabled = false
             }
-            Settings.getValues().mColors.setBackground(view, ColorType.KEY_BACKGROUND)
             pinnedIconView = view.findViewById<ImageView>(R.id.clipboard_entry_pinned_icon).apply {
                 visibility = View.GONE
                 setImageResource(pinnedIconResId)
