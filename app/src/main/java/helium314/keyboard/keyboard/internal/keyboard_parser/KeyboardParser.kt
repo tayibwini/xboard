@@ -3,6 +3,7 @@ package helium314.keyboard.keyboard.internal.keyboard_parser
 
 import android.content.Context
 import android.content.res.Configuration
+import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
@@ -86,6 +87,10 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             keysInRows.forEachIndexed { i, row ->
                 row.forEach { it.mHeight *= if (i == keysInRows.lastIndex) bottomRowScale else otherRowScale }
             }
+            // only the space bar should be higher, other keys in the bottom row look like the keys above
+            val bottomRow = keysInRows.last()
+            if (bottomRowScale > otherRowScale && bottomRow.any { it.mCode == Constants.CODE_SPACE })
+                bottomRow.forEach { if (it.mCode != Constants.CODE_SPACE) it.mVisibleHeight = otherRowScale / bottomRowScale }
         }
 
         return keysInRows

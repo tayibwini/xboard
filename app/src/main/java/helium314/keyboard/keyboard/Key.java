@@ -314,13 +314,14 @@ public class Key implements Comparable<Key> {
         mVerticalGap = Math.round(keyParams.mKeyboardParams.mRelativeVerticalGap * keyParams.mKeyboardParams.mOccupiedHeight);
         mWidth = Math.round(keyParams.mAbsoluteWidth - horizontalGapFloat);
         // height is always rounded down, because rounding up may make the keyboard too high to fit, leading to issues
-        mHeight = (int) (keyParams.mAbsoluteHeight - keyParams.mKeyboardParams.mVerticalGap);
+        mHeight = (int) (keyParams.mAbsoluteHeight * keyParams.mVisibleHeight - keyParams.mKeyboardParams.mVerticalGap);
         if (!isSpacer() && (mWidth == 0 || mHeight == 0)) {
             throw new IllegalStateException("key needs positive width and height");
         }
         // Horizontal gap is divided equally to both sides of the key.
         mX = Math.round(keyParams.xPos + horizontalGapFloat / 2);
-        mY = Math.round(keyParams.yPos);
+        // the hit box below still uses the full height, so there are no gaps when touching
+        mY = Math.round(keyParams.yPos + keyParams.mAbsoluteHeight * (1 - keyParams.mVisibleHeight) / 2);
         mHitBox.set(Math.round(keyParams.xPos), Math.round(keyParams.yPos), Math.round(keyParams.xPos + keyParams.mAbsoluteWidth) + 1,
                 Math.round(keyParams.yPos + keyParams.mAbsoluteHeight));
         mHashCode = computeHashCode(this);
@@ -986,6 +987,8 @@ public class Key implements Comparable<Key> {
         // params that may change
         public float mAbsoluteWidth;
         public float mAbsoluteHeight;
+        /** part of the height that is used for drawing the key (centered), for keys that are smaller than their row */
+        public float mVisibleHeight = 1f;
         public float xPos;
         public float yPos;
 
@@ -1301,6 +1304,7 @@ public class Key implements Comparable<Key> {
             mIconName = keyParams.mIconName;
             mAbsoluteWidth = keyParams.mAbsoluteWidth;
             mAbsoluteHeight = keyParams.mAbsoluteHeight;
+            mVisibleHeight = keyParams.mVisibleHeight;
             mPopupKeys = keyParams.mPopupKeys;
             mPopupKeysColumnAndFlags = keyParams.mPopupKeysColumnAndFlags;
             mBackgroundType = keyParams.mBackgroundType;

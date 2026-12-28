@@ -441,7 +441,7 @@
     <string name="toolbar_hiding_global">Sembunyikan juga bilah alat papan klip dan emoji</string>
     <string name="floating" tools:keep="@string/floating">Papan Tik Mengambang</string>
     <string name="prefs_key_gap_scale">Skala jarak tombol</string>
-    <string name="prefs_bottom_row_scale">Skala baris bawah</string>
+    <string name="prefs_bottom_row_scale">Tinggi tombol spasi</string>
     <string name="prefs_hint_font_scale">Skala fon petunjuk tombol</string>
     <string name="about_community_links">Tautan komunitas</string>
     <string name="about_community_links_description">Tema, editor tata letak, diskusi, …</string>
