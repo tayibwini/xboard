@@ -90,7 +90,7 @@ object Defaults {
     val PREF_KEYBOARD_HEIGHT_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
     @JvmField
     // larger space bar in portrait, but there is not enough space in landscape (normal and folded)
-    val PREF_BOTTOM_ROW_SCALE = arrayOf(1.2f, DEFAULT_SIZE_SCALE, 1.2f, DEFAULT_SIZE_SCALE)
+    val PREF_BOTTOM_ROW_SCALE = arrayOf(1.1f, DEFAULT_SIZE_SCALE, 1.1f, DEFAULT_SIZE_SCALE)
     @JvmField
     // DEFAULT_SIZE_SCALE for portrait, 0 for landscape (normal and folded)
     val PREF_BOTTOM_PADDING_SCALE = arrayOf(DEFAULT_SIZE_SCALE, 0f, DEFAULT_SIZE_SCALE, 0f)
