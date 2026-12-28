@@ -734,6 +734,13 @@ private object AppUpgrade {
                 prefs.edit { putString(Settings.PREF_TOOLBAR_KEYS, keys.joinToString(Separators.ENTRY)) }
             }
         }
+        if (oldVersion <= 4310) {
+            // toolbar when opening the keyboard and suggestions while typing is the new default
+            prefs.edit {
+                remove(Settings.PREF_AUTO_SHOW_TOOLBAR)
+                remove(Settings.PREF_AUTO_HIDE_TOOLBAR)
+            }
+        }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }

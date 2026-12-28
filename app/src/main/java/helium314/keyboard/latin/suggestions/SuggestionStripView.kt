@@ -5,11 +5,15 @@
  */
 package helium314.keyboard.latin.suggestions
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
@@ -23,10 +27,12 @@ import android.view.View
 import android.view.View.OnLongClickListener
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import helium314.keyboard.event.HapticEvent
@@ -116,12 +122,23 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val toolbarContainer: View = findViewById(R.id.toolbar_container)
     private val pinnedKeys: ViewGroup = findViewById(R.id.pinned_keys)
     private val suggestionsStrip: ViewGroup = findViewById(R.id.suggestions_strip)
+    private val suggestionsGroup: ViewGroup = findViewById(R.id.suggestions_group) // everything that is replaced by the toolbar
+    private val moreSuggestionsKey: ImageButton = findViewById(R.id.suggestions_more_key)
     private val toolbarExpandKey = findViewById<ImageButton>(R.id.suggestions_strip_toolbar_key)
     private val incognitoIcon = KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.INCOGNITO.name, context)
     private val toolbarArrowIcon = KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_TOOLBAR_KEY, context)
     private val defaultToolbarBackground: Drawable = toolbarExpandKey.background
     private val enabledToolKeyBackground = GradientDrawable()
     private var direction = 1 // 1 if LTR, -1 if RTL
+    private val moreSuggestionsIcon = ContextCompat.getDrawable(context, R.drawable.ic_more_vert)!!.mutate()
+    private val closeMoreSuggestionsIcon = ContextCompat.getDrawable(context, R.drawable.ic_close_rounded)!!.mutate()
+
+    /** whether the toolbar is shown, or will be when the animation has finished */
+    private var isToolbarShown = false
+    /** 0 if suggestions are shown, 1 if toolbar is shown */
+    private var toolbarProgress = 0f
+    private var toolbarAnimator: ValueAnimator? = null
+    private val showToolbarRunnable = Runnable { setToolbarVisibility(true) }
 
     private val toolbarKeyLayoutParams = LinearLayout.LayoutParams(
         resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_edge_key_width),
@@ -141,6 +158,13 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         colors.setColor(toolbarExpandKey, ColorType.TOOL_BAR_EXPAND_KEY)
         colors.setColor(toolbarExpandKey.background, ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND)
 
+        // key for opening and closing more suggestions
+        colors.setColor(moreSuggestionsIcon, ColorType.TOOL_BAR_KEY)
+        colors.setColor(closeMoreSuggestionsIcon, ColorType.TOOL_BAR_KEY)
+        colors.setBackground(moreSuggestionsKey, ColorType.STRIP_BACKGROUND)
+        moreSuggestionsKey.setOnClickListener(this)
+        setMoreSuggestionsKeyIcon(false)
+
         // background indicator for pinned keys
         val color = colors.get(ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND) or -0x1000000 // ignore alpha (in Java this is more readable 0xFF000000)
         enabledToolKeyBackground.colors = intArrayOf(color, Color.TRANSPARENT)
@@ -149,7 +173,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
         val mToolbarMode = if (isGone) ToolbarMode.HIDDEN else Settings.getValues().mToolbarMode
         if (mToolbarMode == ToolbarMode.TOOLBAR_KEYS) {
-            setToolbarVisibility(true)
+            // not using setToolbarVisibility, because not everything is initialized
+            isToolbarShown = true
+            finishToolbarChange()
         }
 
         // toolbar keys setup (no need to hide them any more when locked, because then suggestion strip is gone anyway
@@ -194,11 +220,12 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                     return true
                 }
 
-                return if (!isExternalSuggestionVisible && toolbarContainer.visibility != VISIBLE && deltaY > 0 && dy < (-10).dpToPx(resources)) showMoreSuggestions()
+                return if (!isExternalSuggestionVisible && !isToolbarShown && deltaY > 0 && dy < (-10).dpToPx(resources)) showMoreSuggestions()
                 else false
             }
         }
         gestureDetector = GestureDetector(context, slidingListener)
+        onDismissed = { setMoreSuggestionsKeyIcon(false) }
     }
 
     // public stuff
@@ -219,24 +246,96 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         else {
             newLayoutDirection = if (isRtlLanguage) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
             direction = if (isRtlLanguage) -1 else 1
-            toolbarExpandKey.scaleX = (if (toolbarContainer.visibility != VISIBLE) 1f else -1f) * direction
+            applyToolbarProgress(toolbarProgress)
         }
         layoutDirection = newLayoutDirection
         suggestionsStrip.layoutDirection = newLayoutDirection
     }
 
-    fun setToolbarVisibility(toolbarVisible: Boolean) {
-        pinnedKeys.isVisible = !toolbarVisible
-        suggestionsStrip.isVisible = !toolbarVisible
-        toolbarContainer.isVisible = toolbarVisible
-
-        if (DEBUG_SUGGESTIONS) {
-            for (view in debugInfoViews) {
-                view.visibility = suggestionsStrip.visibility
-            }
+    /** shows toolbar or suggestions, opening and closing the toolbar use the same animation in opposite directions */
+    @JvmOverloads
+    fun setToolbarVisibility(toolbarVisible: Boolean, animate: Boolean = true) {
+        removeCallbacks(showToolbarRunnable)
+        if (toolbarVisible) dismissMoreSuggestionsPanel()
+        if (isToolbarShown == toolbarVisible && toolbarAnimator != null && animate) return // already on the way
+        isToolbarShown = toolbarVisible
+        toolbarAnimator?.let {
+            toolbarAnimator = null // so the listener does nothing
+            it.cancel()
+        }
+        val target = if (toolbarVisible) 1f else 0f
+        if (!animate || !isShown || !isLaidOut || toolbarProgress == target) {
+            finishToolbarChange()
+            return
         }
 
-        toolbarExpandKey.scaleX = (if (toolbarVisible) -1f else 1f) * direction
+        // both are visible during the animation
+        suggestionsGroup.isVisible = true
+        suggestionsStrip.isVisible = true
+        pinnedKeys.isVisible = true
+        toolbarContainer.isVisible = true
+        applyToolbarProgress(toolbarProgress)
+        val animator = ValueAnimator.ofFloat(toolbarProgress, target)
+        animator.duration = (TOOLBAR_ANIMATION_DURATION * abs(target - toolbarProgress)).toLong()
+        animator.interpolator = AccelerateDecelerateInterpolator()
+        animator.addUpdateListener { if (toolbarAnimator === it) applyToolbarProgress(it.animatedValue as Float) }
+        animator.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                if (toolbarAnimator !== animation) return
+                toolbarAnimator = null
+                finishToolbarChange()
+            }
+        })
+        toolbarAnimator = animator
+        animator.start()
+    }
+
+    private fun finishToolbarChange() {
+        toolbarContainer.isVisible = isToolbarShown
+        // Not gone, because the width is necessary for layout of suggestions.
+        // External suggestions may use a surface that is only hidden reliably when gone.
+        val visibility = if (!isToolbarShown) VISIBLE else if (isExternalSuggestionVisible) GONE else INVISIBLE
+        suggestionsStrip.visibility = visibility
+        pinnedKeys.visibility = visibility
+        suggestionsGroup.visibility = if (isToolbarShown) INVISIBLE else VISIBLE
+        applyToolbarProgress(if (isToolbarShown) 1f else 0f)
+        if (DEBUG_SUGGESTIONS) {
+            for (view in debugInfoViews) {
+                view.visibility = visibility
+            }
+        }
+    }
+
+    private fun applyToolbarProgress(progress: Float) {
+        toolbarProgress = progress
+        // toolbar is revealed starting at the expand key, and suggestions make room for it
+        val width = toolbarContainer.width
+        val revealed = (width * progress).toInt()
+        toolbarContainer.clipBounds = when {
+            progress == 1f || width == 0 -> null
+            direction == 1 -> Rect(0, 0, revealed, toolbarContainer.height)
+            else -> Rect(width - revealed, 0, width, toolbarContainer.height)
+        }
+        toolbarContainer.alpha = progress
+        suggestionsGroup.alpha = 1f - progress
+        suggestionsGroup.translationX = progress * direction * 24.dpToPx(resources)
+        toolbarExpandKey.scaleX = direction.toFloat()
+        toolbarExpandKey.rotation = if (toolbarExpandKey.drawable === incognitoIcon) 0f else 180f * progress
+    }
+
+    private fun setMoreSuggestionsKeyIcon(isShowing: Boolean) {
+        moreSuggestionsKey.setImageDrawable(if (isShowing) closeMoreSuggestionsIcon else moreSuggestionsIcon)
+        moreSuggestionsKey.contentDescription = resources.getString(
+            if (isShowing) R.string.spoken_close_more_suggestions else R.string.spoken_open_more_suggestions
+        )
+    }
+
+    private fun updateMoreSuggestionsKey() {
+        moreSuggestionsKey.visibility = when {
+            isExternalSuggestionVisible -> GONE
+            suggestedWords !is PunctuationSuggestions && suggestedWords.size > startIndexOfMoreSuggestions -> VISIBLE
+            else -> INVISIBLE // keep the space, so suggestions don't move while typing
+        }
     }
 
     fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
@@ -248,14 +347,20 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         )
         isExternalSuggestionVisible = false
         // toolbar may have been hidden for showing autofill suggestions
-        if (Settings.getValues().mToolbarMode == ToolbarMode.TOOLBAR_KEYS && !toolbarContainer.isVisible)
+        if (Settings.getValues().mToolbarMode == ToolbarMode.TOOLBAR_KEYS && !isToolbarShown)
             setToolbarVisibility(true)
         updateKeys()
+        updateMoreSuggestionsKey()
+        // The toolbar is more useful than an empty strip. Wait a little, because usually new suggestions arrive soon.
+        if (suggestions.isEmpty() && Settings.getValues().mAutoShowToolbar && !isToolbarShown)
+            postDelayed(showToolbarRunnable, EMPTY_STRIP_TIMEOUT)
     }
 
     fun setExternalSuggestionView(view: View?, addCloseButton: Boolean) {
         clear()
         isExternalSuggestionVisible = true
+        updateMoreSuggestionsKey()
+        if (isToolbarShown && toolbarAnimator == null) suggestionsStrip.visibility = GONE
 
         if (addCloseButton) {
             val wrapper = LinearLayout(context)
@@ -300,11 +405,13 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         super.onVisibilityChanged(view, visibility)
         // workaround for a bug with inline suggestions views that just keep showing up otherwise, https://github.com/HeliBorg/HeliBoard/pull/386
         if (view === this)
-            suggestionsStrip.visibility = visibility
+            suggestionsStrip.visibility = if (visibility == VISIBLE && isToolbarShown) INVISIBLE else visibility
     }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        removeCallbacks(showToolbarRunnable)
+        toolbarAnimator?.end()
         dismissMoreSuggestionsPanel()
     }
 
@@ -337,7 +444,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
         AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_PRESS)
         if (view === toolbarExpandKey) {
-            setToolbarVisibility(toolbarContainer.visibility != VISIBLE)
+            setToolbarVisibility(!isToolbarShown)
+        } else if (view === moreSuggestionsKey) {
+            if (isShowingMoreSuggestionPanel) dismissMoreSuggestionsPanel()
+            else if (showMoreSuggestions()) moreSuggestionsView.setModalMode() // panel stays open until something is chosen
+            return
         }
 
         // tag for word views is set in SuggestionStripLayoutHelper (setupWordViewsTextAndColor, layoutPunctuationSuggestions)
@@ -439,6 +550,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         for (i in 0..<startIndexOfMoreSuggestions) {
             wordViews[i].isPressed = false
         }
+        setMoreSuggestionsKeyIcon(true)
         return true
     }
 
@@ -473,7 +585,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             suggestedWords.isObsoleteSuggestions, suggestedWords.inputStyle, suggestedWords.sequenceNumber
         )
         setSuggestions(newSuggestedWords, direction != 1)
-        suggestionsStrip.isVisible = true
+        if (!isToolbarShown) suggestionsStrip.isVisible = true
 
         // Show the toolbar if no suggestions are left and the "Auto show toolbar" setting is enabled
         if (this.suggestedWords.isEmpty() && Settings.getValues().mAutoShowToolbar) {
@@ -482,9 +594,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private fun clear() {
+        removeCallbacks(showToolbarRunnable)
         suggestionsStrip.removeAllViews()
         if (DEBUG_SUGGESTIONS) removeAllDebugInfoViews()
-        if (!toolbarContainer.isVisible)
+        if (!isToolbarShown)
             suggestionsStrip.isVisible = true
         dismissMoreSuggestionsPanel()
         for (word in wordViews) {
@@ -519,6 +632,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             toolbarExpandKey.setImageDrawable(toolbarArrowIcon)
             toolbarExpandKey.isVisible = toolbarIsExpandable
         }
+        applyToolbarProgress(toolbarProgress) // depends on the icon
 
         toolbarExpandKey.setOnClickListener(if (!toolbarIsExpandable) null else this)
         pinnedKeys.visibility = suggestionsStrip.visibility
@@ -553,6 +667,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         @JvmField
         var DEBUG_SUGGESTIONS = false
         private const val DEBUG_INFO_TEXT_SIZE_IN_DIP = 6.5f
+        private const val TOOLBAR_ANIMATION_DURATION = 220L
+        private const val EMPTY_STRIP_TIMEOUT = 300L
         private val TAG = SuggestionStripView::class.java.simpleName
     }
 }

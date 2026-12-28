@@ -8,7 +8,6 @@
 <merge
     xmlns:android="http://schemas.android.com/apk/res/android">
     <LinearLayout
-        android:animateLayoutChanges="true"
         android:id="@+id/suggestions_strip_wrapper"
         android:orientation="horizontal"
         android:layout_width="match_parent"
@@ -27,6 +26,45 @@
             android:background="@drawable/toolbar_expand_key_background"
             style="?attr/suggestionWordStyle"
             android:contentDescription="@string/more_keys_strip_description" />
+        <!-- toolbar and suggestions share the same space, switching is animated in SuggestionStripView -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+        <LinearLayout
+            android:id="@+id/suggestions_group"
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+        <!-- Provide audio and haptic feedback by ourselves based on the keyboard settings.
+             We just need to ignore the system's audio and haptic feedback settings. -->
+        <LinearLayout
+            android:id="@+id/suggestions_strip"
+            android:orientation="horizontal"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:hapticFeedbackEnabled="false"
+            android:soundEffectsEnabled="false" />
+        <LinearLayout
+            android:id="@+id/pinned_keys"
+            android:orientation="horizontal"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:minWidth="0dp"
+            style="?attr/suggestionWordStyle">
+        </LinearLayout>
+        <ImageButton
+            android:id="@+id/suggestions_more_key"
+            android:layout_width="32dp"
+            android:layout_height="match_parent"
+            android:scaleType="centerInside"
+            android:padding="5dp"
+            android:visibility="invisible"
+            style="?attr/suggestionWordStyle"
+            android:contentDescription="@string/spoken_open_more_suggestions" />
+        </LinearLayout>
         <HorizontalScrollView
             android:id="@+id/toolbar_container"
             android:layout_width="match_parent"
@@ -41,27 +79,6 @@
                 style="?attr/suggestionWordStyle">
             </LinearLayout>
         </HorizontalScrollView>
-        <!-- Provide audio and haptic feedback by ourselves based on the keyboard settings.
-             We just need to ignore the system's audio and haptic feedback settings. -->
-        <!-- todo: sth is fishy with that maxwidth
-               check what is going on in the layout helper? -->
-        <LinearLayout
-            android:id="@+id/suggestions_strip"
-            android:orientation="horizontal"
-            android:maxWidth="100dp"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:hapticFeedbackEnabled="false"
-            android:soundEffectsEnabled="false" />
-        <LinearLayout
-            android:id="@+id/pinned_keys"
-            android:orientation="horizontal"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:minWidth="0dp"
-            style="?attr/suggestionWordStyle">
-        </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 </merge>

@@ -41,6 +41,7 @@ class MoreSuggestionsView @JvmOverloads constructor(
     private val moreSuggestionsController: PopupKeysPanel.Controller = object : PopupKeysPanel.Controller {
         override fun onDismissPopupKeysPanel() {
             mainKeyboardView.onDismissPopupKeysPanel()
+            onDismissed?.invoke()
         }
 
         override fun onShowPopupKeysPanel(panel: PopupKeysPanel) {
@@ -53,6 +54,7 @@ class MoreSuggestionsView @JvmOverloads constructor(
     }
 
     lateinit var listener: SuggestionStripView.Listener
+    var onDismissed: (() -> Unit)? = null
     lateinit var mainKeyboardView: MainKeyboardView
 
     private val moreSuggestionsModalTolerance = context.resources.getDimensionPixelOffset(R.dimen.config_more_suggestions_modal_tolerance)
@@ -87,7 +89,7 @@ class MoreSuggestionsView @JvmOverloads constructor(
         updateKeyDrawParams(keyHeight)
     }
 
-    private fun setModalMode() {
+    internal fun setModalMode() {
         isInModalMode = true
         // Set vertical correction to zero (Reset popup keys keyboard sliding allowance R.dimen.config_popup_keys_keyboard_slide_allowance).
         mKeyDetector.setKeyboard(keyboard, -paddingLeft.toFloat(), -paddingTop.toFloat())

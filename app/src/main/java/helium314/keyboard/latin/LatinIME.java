@@ -31,6 +31,7 @@ import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.compat.ConfigurationCompatKt;
 import helium314.keyboard.compat.EditorInfoCompatUtils;
 import helium314.keyboard.compat.ImeCompat;
+import helium314.keyboard.compat.IsLockedCompatKt;
 import helium314.keyboard.event.HapticEvent;
 import helium314.keyboard.keyboard.KeyboardActionListener;
 import helium314.keyboard.keyboard.KeyboardActionListenerImpl;
@@ -134,6 +135,8 @@ public class LatinIME extends InputMethodService implements
     private Context mDisplayContext;
 
     private final StuffReceiver mReceiver = new StuffReceiver(this);
+    /** whether something was typed since the keyboard was opened, before that the toolbar is shown instead of suggestions */
+    private boolean mHasTyped = false;
     private AlertDialog mOptionsDialog;
 
     private final boolean mIsHardwareAcceleratedDrawingEnabled;
@@ -696,6 +699,18 @@ public class LatinIME extends InputMethodService implements
         updateSuggestionStripView(view);
     }
 
+    /** the toolbar is hidden while the device is locked, bring it back if the keyboard stays open when unlocking */
+    public void updateLockState() {
+        if (mSettings.getCurrent().mIsLocked == IsLockedCompatKt.isDeviceLocked(this) || !isInputViewShown()) return;
+        loadSettings();
+        mKeyboardSwitcher.updateKeyboardTheme(mDisplayContext);
+        mKeyboardSwitcher.reloadMainKeyboard();
+        mHasTyped = false;
+        setNeutralSuggestionStrip();
+        if (hasSuggestionStripView() && mSettings.getCurrent().mAutoShowToolbar)
+            mSuggestionStripView.setToolbarVisibility(true, false);
+    }
+
     public void updateSuggestionStripView(View view) {
         mSuggestionStripView = mSettings.getCurrent().mToolbarMode == ToolbarMode.HIDDEN || isEmojiSearch()
                                ? null
@@ -803,7 +818,11 @@ public class LatinIME extends InputMethodService implements
         // settings, so currentSettingsValues can't be final.
         SettingsValues currentSettingsValues = mSettings.getCurrent();
         boolean inputTypeChanged = !currentSettingsValues.isSameInputType(editorInfo);
-        boolean isDifferentTextField = !restarting || inputTypeChanged;
+        // Toolbar and other things are not available when the device is locked, so everything needs to be reloaded after
+        // unlocking, even if the text field is the same.
+        boolean isLockChanged = currentSettingsValues.mIsLocked != IsLockedCompatKt.isDeviceLocked(this)
+                || (!isEmojiSearch() && hasSuggestionStripView() == (currentSettingsValues.mToolbarMode == ToolbarMode.HIDDEN));
+        boolean isDifferentTextField = !restarting || inputTypeChanged || isLockChanged;
 
         // we want to reload the settings before calling updateKeyboardTheme, because updateKeyboardTheme reads SettingsValues.mToolbarMode
         if (isDifferentTextField || !currentSettingsValues.hasSameOrientation(getResources().getConfiguration())) {
@@ -915,12 +934,17 @@ public class LatinIME extends InputMethodService implements
             mKeyboardSwitcher.updateShiftState(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
         }
         // Set neutral suggestions and show the toolbar if the "Auto show toolbar" setting is enabled.
+        if (isDifferentTextField || mInputLogic.mConnection.getCodePointBeforeCursor() == Constants.NOT_A_CODE)
+            mHasTyped = false;
+        boolean showToolbar = currentSettingsValues.mAutoShowToolbar && !mHasTyped;
         if (!mHandler.hasPendingResumeSuggestions()) {
             mHandler.cancelUpdateSuggestionStrip();
             setNeutralSuggestionStrip();
-            if (hasSuggestionStripView() && currentSettingsValues.mAutoShowToolbar && !tryShowClipboardSuggestion()) {
-                mSuggestionStripView.setToolbarVisibility(true);
-            }
+            showToolbar = showToolbar && !tryShowClipboardSuggestion();
+        }
+        if (hasSuggestionStripView() && showToolbar) {
+            // animate only if the keyboard was already open
+            mSuggestionStripView.setToolbarVisibility(true, restarting);
         }
 
         mainKeyboardView.setMainDictionaryAvailability(mDictionaryFacilitator.hasAtLeastOneInitializedMainDictionary());
@@ -939,6 +963,7 @@ public class LatinIME extends InputMethodService implements
         super.onWindowShown();
         if (isInputViewShown()) {
             mKeyboardSwitcher.onWindowShown();
+            updateLockState();
             setNavigationBarColor();
             workaroundForHuaweiStatusBarIssue();
         }
@@ -1045,8 +1070,9 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void hideWindow() {
         Log.i(TAG, "hideWindow");
-        if (hasSuggestionStripView() && mSettings.getCurrent().mToolbarMode == ToolbarMode.EXPANDABLE)
-            mSuggestionStripView.setToolbarVisibility(false);
+        if (hasSuggestionStripView() && mSettings.getCurrent().mToolbarMode == ToolbarMode.EXPANDABLE
+                && !mSettings.getCurrent().mAutoShowToolbar)
+            mSuggestionStripView.setToolbarVisibility(false, false);
         mKeyboardSwitcher.onHideWindow();
 
         if (TRACE) Debug.stopMethodTracing();
@@ -1266,6 +1292,7 @@ public class LatinIME extends InputMethodService implements
     // This method is public for testability of LatinIME, but also in the future it should
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
+        if (!event.isFunctionalKeyEvent()) mHasTyped = true;
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
             mRichImm.switchToShortcutIme(this);
         }
@@ -1277,6 +1304,7 @@ public class LatinIME extends InputMethodService implements
 
     public void onTextInput(@Nullable String rawText) {
         if (rawText == null) return;
+        mHasTyped = true;
         // TODO: have the keyboard pass the correct key code when we need it.
         Event event = Event.createSoftwareTextEvent(rawText, KeyCode.MULTIPLE_CODE_POINTS, null);
         InputTransaction completeInputTransaction = mInputLogic.onTextInput(mSettings.getCurrent(),
@@ -1287,6 +1315,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     public void onStartBatchInput() {
+        mHasTyped = true;
         mInputLogic.onStartBatchInput(mSettings.getCurrent(), mKeyboardSwitcher, mHandler);
         mGestureConsumer.onGestureStarted(mRichImm.getCurrentSubtypeLocale(), mKeyboardSwitcher.getKeyboard());
     }
@@ -1352,7 +1381,8 @@ public class LatinIME extends InputMethodService implements
             mSuggestionStripView.setSuggestions(suggestedWords,
                     mRichImm.getCurrentSubtype().isRtlSubtype());
             // Auto hide the toolbar if dictionary suggestions are available
-            if (currentSettingsValues.mAutoHideToolbar && !noSuggestionsFromDictionaries) {
+            if (currentSettingsValues.mAutoHideToolbar && !noSuggestionsFromDictionaries
+                    && (mHasTyped || !currentSettingsValues.mAutoShowToolbar)) {
                 mSuggestionStripView.setToolbarVisibility(false);
             }
         }
@@ -1385,6 +1415,7 @@ public class LatinIME extends InputMethodService implements
     // interface
     @Override
     public void pickSuggestionManually(SuggestedWordInfo suggestionInfo) {
+        mHasTyped = true;
         InputTransaction completeInputTransaction = mInputLogic.onPickSuggestionManually(
                 mSettings.getCurrent(), suggestionInfo, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
         updateStateAfterInputTransaction(completeInputTransaction);
@@ -1425,6 +1456,7 @@ public class LatinIME extends InputMethodService implements
         setSuggestedWords(neutralSuggestions);
         if (hasSuggestionStripView() && currentSettings.mAutoShowToolbar) {
             final int codePointBeforeCursor = mInputLogic.mConnection.getCodePointBeforeCursor();
+            if (codePointBeforeCursor == Constants.NOT_A_CODE) mHasTyped = false; // text is empty, start again
             if (mInputLogic.mConnection.hasSelection()
                     || codePointBeforeCursor == Constants.NOT_A_CODE
                     || codePointBeforeCursor == Constants.CODE_ENTER) {

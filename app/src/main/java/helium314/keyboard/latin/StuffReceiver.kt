@@ -67,6 +67,12 @@ class StuffReceiver(latinIME: LatinIME) {
 
     private val panelReceiver = PanelResultReceiver(latinIME)
 
+    private val unlockReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_USER_PRESENT) latinIME.updateLockState()
+        }
+    }
+
     private var appsReceiver: BroadcastReceiver? = null
     private var foldableObserver: FoldableObserver? = null
     private var personalDictObserver: ContentObserver? = null
@@ -86,6 +92,8 @@ class StuffReceiver(latinIME: LatinIME) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             context.registerReceiver(restartAfterDeviceUnlockReceiver, IntentFilter(Intent.ACTION_USER_UNLOCKED))
 
+        context.registerReceiver(unlockReceiver, IntentFilter(Intent.ACTION_USER_PRESENT))
+
         if (FoldableUtils.isFoldable)
             foldableObserver = FoldableObserver(context)
 
@@ -101,6 +109,7 @@ class StuffReceiver(latinIME: LatinIME) {
             context.unregisterReceiver(restartAfterDeviceUnlockReceiver)
         context.unregisterReceiver(emojiSearchReceiver)
         context.unregisterReceiver(panelReceiver)
+        context.unregisterReceiver(unlockReceiver)
         unregisterAppsReceiver(context)
         unregisterPersonalDictObserver(context)
         unregisterContactsObserver(context)
