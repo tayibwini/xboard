@@ -100,6 +100,26 @@ class InputLogicTest {
         assertEquals("there", composingText)
     }
 
+    @Test fun `held delete removes words`() {
+        setText("halo semua, apa kabar ")
+        heldDelete()
+        assertEquals("halo semua, apa ", text)
+        heldDelete()
+        assertEquals("halo semua, ", text)
+        heldDelete()
+        assertEquals("halo semua", text)
+        latinIME.mInputLogic.finishHeldDelete(settingsValues, latinIME.mHandler)
+        handleMessages()
+        assertEquals("halo semua", text)
+        assertEquals("semua", composingText)
+        assertEquals(text.length, cursor)
+    }
+
+    private fun heldDelete() {
+        Thread.sleep(helium314.keyboard.xboard.HeldDelete.MIN_INTERVAL + 5)
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.DELETE, 0, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, true))
+    }
+
     @Test fun deleteMultiCodepointText() {
         setText("hello there \uD83E\uDF00")
         functionalKeyPress(KeyCode.DELETE)

@@ -79,6 +79,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings;
 import helium314.keyboard.latin.utils.SubtypeState;
 import helium314.keyboard.latin.utils.ToolbarMode;
 import helium314.keyboard.settings.SettingsActivity2;
+import helium314.keyboard.xboard.HeldDelete;
 import helium314.keyboard.coretypinglearning.CoreTypingLearning;
 import kotlin.Unit;
 
@@ -153,6 +154,7 @@ public class LatinIME extends InputMethodService implements
         private static final int MSG_WAIT_FOR_DICTIONARY_LOAD = 8;
         private static final int MSG_DEALLOCATE_MEMORY = 9;
         private static final int MSG_SWITCH_LANGUAGE_AUTOMATICALLY = 10;
+        private static final int MSG_FINISH_HELD_DELETE = 100;
         // Update this when adding new messages
         private static final int MSG_LAST = MSG_SWITCH_LANGUAGE_AUTOMATICALLY;
 
@@ -238,6 +240,9 @@ public class LatinIME extends InputMethodService implements
                 case MSG_DEALLOCATE_MEMORY:
                     latinIme.deallocateMemory();
                     break;
+                case MSG_FINISH_HELD_DELETE:
+                    latinIme.mInputLogic.finishHeldDelete(latinIme.mSettings.getCurrent(), this);
+                    break;
                 case MSG_SWITCH_LANGUAGE_AUTOMATICALLY:
                     latinIme.switchToSubtype((InputMethodSubtype) msg.obj);
                     break;
@@ -247,6 +252,15 @@ public class LatinIME extends InputMethodService implements
         public void postUpdateSuggestionStrip(InputStyle inputStyle) {
             sendMessageDelayed(obtainMessage(MSG_UPDATE_SUGGESTION_STRIP, inputStyle.ordinal(),
                     0 /* ignored */), mDelayInMillisecondsToUpdateSuggestions);
+        }
+
+        public void postFinishHeldDelete() {
+            removeMessages(MSG_FINISH_HELD_DELETE);
+            sendMessageDelayed(obtainMessage(MSG_FINISH_HELD_DELETE), HeldDelete.END_TIMEOUT);
+        }
+
+        public void cancelFinishHeldDelete() {
+            removeMessages(MSG_FINISH_HELD_DELETE);
         }
 
         public void postReopenDictionaries() {

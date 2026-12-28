@@ -284,6 +284,13 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         return true;
     }
 
+    /** reads text and cursor position from the text field instead of relying on what is expected */
+    public void reloadTextAndCursor() {
+        mIC = mParent.getCurrentInputConnection();
+        reloadCursorPosition();
+        reloadTextCache();
+    }
+
     private void reloadCursorPosition() {
         if (!isConnected()) return;
         final ExtractedText et = mIC.getExtractedText(new ExtractedTextRequest(), 0);

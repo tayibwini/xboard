@@ -37,6 +37,7 @@ import helium314.keyboard.latin.common.InputPointers;
 import helium314.keyboard.latin.define.DebugFlags;
 import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.coretypinglearning.CoreTypingLearning;
+import helium314.keyboard.xboard.HeldDelete;
 import helium314.keyboard.latin.settings.SettingsValues;
 import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.Log;
@@ -1438,7 +1439,12 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     }
 
     private void startKeyRepeatTimer(final int repeatCount) {
-        final int delay = (repeatCount == 1) ? sParams.mKeyRepeatStartTimeout : sParams.mKeyRepeatInterval;
+        final Key key = getKey();
+        // delete removes whole words when held, except in fields like terminals
+        final boolean deletesWords = key != null && key.getCode() == KeyCode.DELETE
+                && !Settings.getValues().mInputAttributes.isTypeNull();
+        final int delay = (repeatCount == 1) ? sParams.mKeyRepeatStartTimeout
+                : deletesWords ? HeldDelete.getInterval(repeatCount) : sParams.mKeyRepeatInterval;
         sTimerProxy.startKeyRepeatTimerOf(this, repeatCount, delay);
     }
 

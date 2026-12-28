@@ -54,6 +54,7 @@ import helium314.keyboard.latin.common.StringUtils;
 import helium314.keyboard.latin.common.StringUtilsKt;
 import helium314.keyboard.latin.common.SuggestionSpanUtilsKt;
 import helium314.keyboard.latin.define.DebugFlags;
+import helium314.keyboard.latin.define.DecoderSpecificConstants;
 import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.latin.settings.SettingsValues;
 import helium314.keyboard.latin.settings.SpacingAndPunctuations;
@@ -78,6 +79,7 @@ import helium314.keyboard.latin.utils.TextPlacement;
 import helium314.keyboard.latin.utils.TimestampKt;
 
 import helium314.keyboard.coretypinglearning.CoreTypingLearning;
+import helium314.keyboard.xboard.HeldDelete;
 import helium314.keyboard.latin.settings.Defaults;
 import helium314.keyboard.latin.utils.KtxKt;
 import java.util.ArrayList;
@@ -121,6 +123,9 @@ public final class InputLogic {
     private final RecapitalizeStatus mRecapitalizeStatus = new RecapitalizeStatus();
 
     private int mDeleteCount;
+    /** whether words are being deleted because the delete key is held, see {@link #handleHeldDelete} */
+    private boolean mIsHeldDelete;
+    private long mHeldDeleteTime;
     private long mLastKeyTime;
     // todo: this is not used, so either remove it or do something with it
     public final TreeSet<Long> mCurrentlyPressedHardwareKeys = new TreeSet<>();
@@ -166,6 +171,7 @@ public final class InputLogic {
      */
     public void startInput(String combiningSpec, SettingsValues settingsValues) {
         mConnection.onStartInput();
+        mIsHeldDelete = false;
         if (!mWordComposer.getTypedWord().isEmpty()) {
             // For messaging apps that offer send button, the IME does not get the opportunity
             // to capture the last word. This block should capture those uncommitted words.
@@ -395,6 +401,9 @@ public final class InputLogic {
      */
     public boolean onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart,
              int newSelEnd, int composingSpanStart, int composingSpanEnd, SettingsValues settingsValues) {
+        // Updates arrive late when deleting fast. Setting the cursor according to an old update would make it jump back.
+        // The correct position will be read when deleting is finished.
+        if (mIsHeldDelete && newSelStart == newSelEnd) return false;
         boolean expectCursorMove = mightBeExpectedCursorMove(); // reset the timer
         if (mConnection.isBelatedExpectedUpdate(oldSelStart, newSelStart, oldSelEnd, newSelEnd, composingSpanStart, composingSpanEnd)) {
             // return whether we expect a user-initiated explicit cursor move (i.e. not as result of other input, but e.g. space swipe)
@@ -483,6 +492,8 @@ public final class InputLogic {
     public InputTransaction onCodeInput(SettingsValues settingsValues, @NonNull Event event,
             CapsMode keyboardCapsMode, LatinIME.UIHandler handler) {
         mJustRevertedACommit = false;
+        if (mIsHeldDelete && !(event.isKeyRepeat() && event.getKeyCode() == KeyCode.DELETE))
+            finishHeldDelete(settingsValues, handler);
 
         if (GestureDataGatheringKt.useBackgroundGathering && mConnection.hasSelection())
             BackgroundGatheringCache.INSTANCE.onEditSelection(mConnection.getSelectedText(0), mConnection.getTextBeforeCursor(40, 0), mConnection.getTextAfterCursor(40, 0));
@@ -707,7 +718,8 @@ public final class InputLogic {
         }
         switch (keyCode) {
             case KeyCode.DELETE:
-                handleBackspaceEvent(event, inputTransaction, false);
+                if (!event.isKeyRepeat() || !handleHeldDelete(inputTransaction, handler))
+                    handleBackspaceEvent(event, inputTransaction, false);
                 // Backspace is a functional key, but it affects the contents of the editor.
                 inputTransaction.setDidAffectContents();
                 break;
@@ -1260,6 +1272,62 @@ public final class InputLogic {
     }
 
     /**
+     * Deletes whole words while the delete key is held. In contrast to {@link #handleBackspaceEvent}, the text is only
+     * deleted and never set again (as composing text), because the text field may not keep up with fast changes, and then
+     * deleted text appears again or the cursor jumps back.
+     * @return false if this is not possible in the current text field
+     */
+    private boolean handleHeldDelete(InputTransaction inputTransaction, LatinIME.UIHandler handler) {
+        SettingsValues sv = inputTransaction.getSettingsValues();
+        if (sv.mInputAttributes.isTypeNull() || mConnection.hasSelection()
+                || mConnection.getExpectedSelectionEnd() == Constants.NOT_A_CURSOR_POSITION)
+            return false;
+        long now = SystemClock.uptimeMillis();
+        if (mIsHeldDelete && now - mHeldDeleteTime < HeldDelete.MIN_INTERVAL) return true;
+        if (mWordComposer.isComposingWord()) {
+            if (mWordComposer.isCursorFrontOrMiddleOfComposingWord()) {
+                resetEntireInputState(mConnection.getExpectedSelectionStart(), mConnection.getExpectedSelectionEnd(), true);
+            } else {
+                mConnection.finishComposingText();
+                resetComposingState(true);
+            }
+        }
+        CharSequence text = mConnection.getTextBeforeCursor(DecoderSpecificConstants.DICTIONARY_MAX_WORD_LENGTH, 0);
+        if (TextUtils.isEmpty(text)) {
+            if (!mIsHeldDelete) return false;
+            handler.postFinishHeldDelete(); // start of text, there is nothing left to delete
+            return true;
+        }
+        if (!mIsHeldDelete) {
+            mIsHeldDelete = true;
+            handler.cancelResumeSuggestions();
+            handler.cancelUpdateSuggestionStrip();
+        }
+        mHeldDeleteTime = now;
+        mSpaceState = SpaceState.NONE;
+        mLastComposedWord = LastComposedWord.NOT_A_COMPOSED_WORD;
+        int length = sv.mSpacingAndPunctuations.mCurrentLanguageHasSpaces
+                ? HeldDelete.getLength(text)
+                : mConnection.getWordLengthBeforeCursor(sv.mSpacingAndPunctuations);
+        mConnection.deleteTextBeforeCursor(length);
+        StatsUtils.onBackspaceWordDelete(length);
+        inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_LATER);
+        handler.postFinishHeldDelete();
+        return true;
+    }
+
+    /** to be called when the delete key is not held any more, continues with the actual state of the text field */
+    public void finishHeldDelete(SettingsValues settingsValues, LatinIME.UIHandler handler) {
+        if (!mIsHeldDelete) return;
+        mIsHeldDelete = false;
+        handler.cancelFinishHeldDelete();
+        resetComposingState(true);
+        mConnection.reloadTextAndCursor();
+        if (settingsValues.needsToLookupSuggestions()) handler.postResumeSuggestions(true);
+        updateInlineEmojiSearch();
+    }
+
+    /**
      * Handle a press on the backspace key.
      * @param event The event to handle.
      * @param inputTransaction The transaction in progress.
@@ -1787,6 +1855,7 @@ public final class InputLogic {
      * @param settingsValues the current values of the settings.
      */
     public void restartSuggestionsOnWordTouchedByCursor(SettingsValues settingsValues) {
+        if (mIsHeldDelete) return; // will be done when finished
         // HACK: We may want to special-case some apps that exhibit bad behavior in case of
         // recorrection. This is a temporary, stopgap measure that will be removed later.
         // TODO: remove this.
