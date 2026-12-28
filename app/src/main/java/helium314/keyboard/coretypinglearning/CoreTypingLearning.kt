@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.view.Gravity
 import androidx.core.content.edit
+import helium314.keyboard.compat.isUserLocked
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyDetector
 import helium314.keyboard.keyboard.Keyboard
@@ -100,6 +101,9 @@ object CoreTypingLearning {
     private fun getModel(): TypingModel? {
         model?.let { return it }
         val context = Settings.getCurrentContext() ?: return null
+        // After restarting the device, the stored data can't be read until it's unlocked for the first time, trying it
+        // would crash the keyboard. The keyboard is restarted when unlocking, see StuffReceiver.
+        if (isUserLocked(context)) return null
         val costs = try {
             context.assets.open(LETTER_COSTS_ASSET).use { it.readBytes() }.takeIf { it.size == 27 * 27 * 26 }
         } catch (_: Exception) {
