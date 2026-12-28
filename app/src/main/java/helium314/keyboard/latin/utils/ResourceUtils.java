@@ -91,7 +91,14 @@ public final class ResourceUtils {
             return settingsValues.mFloatingHeight;
         }
         int defaultKeyboardHeight = getDefaultKeyboardHeight(res, settingsValues.mShowsNumberRow);
-        return (int)(defaultKeyboardHeight * settingsValues.mKeyboardHeightScale);
+        return (int)(defaultKeyboardHeight * settingsValues.mKeyboardHeightScale * getBottomRowGrowth(settingsValues));
+    }
+
+    /** how much the keyboard height changes because of the bottom row scale, so the other rows keep their height */
+    public static float getBottomRowGrowth(SettingsValues settingsValues) {
+        if (settingsValues.mIsFloatingKeyboard) return 1f; // height is set by the user
+        final int rows = settingsValues.mShowsNumberRow ? 5 : 4;
+        return (rows - 1 + settingsValues.mBottomRowScale) / rows;
     }
 
     public static int getDefaultKeyboardHeight(final Resources res, final boolean showsNumberRow) {

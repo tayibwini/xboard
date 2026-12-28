@@ -20,6 +20,7 @@ import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.POPUP_KEYS_NUMBER
+import helium314.keyboard.latin.utils.ResourceUtils
 import helium314.keyboard.latin.utils.replaceFirst
 import helium314.keyboard.latin.utils.splitAt
 import helium314.keyboard.latin.utils.sumOf
@@ -78,9 +79,9 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (heightRescale != 1f) {
             keysInRows.forEach { row -> row.forEach { it.mHeight *= heightRescale } }
         }
-        // rescale without changing keyboard height
+        // rescale the bottom row, the keyboard height already contains the difference so other rows don't change
         if (params.mId.element.takesFunctionalKeys) {
-            val bottomRowScale = Settings.getValues().mBottomRowScale
+            val bottomRowScale = Settings.getValues().let { it.mBottomRowScale / ResourceUtils.getBottomRowGrowth(it) }
             val otherRowScale = (keysInRows.size - bottomRowScale) / (keysInRows.size - 1)
             keysInRows.forEachIndexed { i, row ->
                 row.forEach { it.mHeight *= if (i == keysInRows.lastIndex) bottomRowScale else otherRowScale }
