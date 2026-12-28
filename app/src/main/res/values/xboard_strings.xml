@@ -37,4 +37,7 @@
     <string name="xboard_no_browser">No app found to open Google Password Manager</string>
     <string name="xboard_autofill">Password suggestions</string>
     <string name="xboard_autofill_summary">Show saved accounts from the autofill service (e.g. Google) above the keyboard, and the password key in the toolbar</string>
+    <string name="xboard_remove_suggestion">Remove “%s” from suggestions?</string>
+    <string name="xboard_suggestion_removed">“%s” removed</string>
+    <string name="xboard_undo">Undo</string>
 </resources>

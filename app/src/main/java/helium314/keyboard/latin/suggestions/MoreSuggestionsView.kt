@@ -19,6 +19,7 @@ import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.keyboard.PopupKeysKeyboardView
 import helium314.keyboard.keyboard.PopupKeysPanel
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.suggestions.MoreSuggestions.MoreSuggestionKey
 import helium314.keyboard.latin.utils.Log
 import kotlin.math.abs
@@ -55,6 +56,11 @@ class MoreSuggestionsView @JvmOverloads constructor(
 
     lateinit var listener: SuggestionStripView.Listener
     var onDismissed: (() -> Unit)? = null
+    /** called when a word in the opened panel is held */
+    var onLongPress: ((SuggestedWordInfo) -> Unit)? = null
+    private var longPressRunnable: Runnable? = null
+    private var longPressKey: Key? = null
+    private var isLongPressed = false
     lateinit var mainKeyboardView: MainKeyboardView
 
     private val moreSuggestionsModalTolerance = context.resources.getDimensionPixelOffset(R.dimen.config_more_suggestions_modal_tolerance)
@@ -74,6 +80,7 @@ class MoreSuggestionsView @JvmOverloads constructor(
     override fun setKeyboard(keyboard: Keyboard) {
         super.setKeyboard(keyboard)
         isInModalMode = false
+        isLongPressed = false
         // With accessibility mode off, mAccessibilityDelegate is set to null at the above PopupKeysKeyboardView#setKeyboard call.
         // With accessibility mode on, mAccessibilityDelegate is set to a PopupKeysKeyboardAccessibilityDelegate object at the above
         // PopupKeysKeyboardView#setKeyboard call.
@@ -93,6 +100,47 @@ class MoreSuggestionsView @JvmOverloads constructor(
         isInModalMode = true
         // Set vertical correction to zero (Reset popup keys keyboard sliding allowance R.dimen.config_popup_keys_keyboard_slide_allowance).
         mKeyDetector.setKeyboard(keyboard, -paddingLeft.toFloat(), -paddingTop.toFloat())
+    }
+
+    override fun onDownEvent(x: Int, y: Int, pointerId: Int, eventTime: Long) {
+        super.onDownEvent(x, y, pointerId, eventTime)
+        cancelLongPress()
+        isLongPressed = false
+        // not when sliding from the suggestion strip, because then the finger is held anyway
+        if (!isInModalMode) return
+        val key = mKeyDetector.detectHitKey(x, y) as? MoreSuggestionKey ?: return
+        val info = (keyboard as? MoreSuggestions)?.mSuggestedWords?.suggestedWordInfoList?.getOrNull(key.mSuggestedWordIndex) ?: return
+        val runnable = Runnable {
+            isLongPressed = true
+            onLongPress?.invoke(info)
+        }
+        longPressKey = key
+        longPressRunnable = runnable
+        postDelayed(runnable, Settings.getValues().mKeyLongpressTimeout.toLong())
+    }
+
+    override fun onMoveEvent(x: Int, y: Int, pointerId: Int, eventTime: Long) {
+        if (isLongPressed) return
+        if (longPressKey != null && mKeyDetector.detectHitKey(x, y) !== longPressKey) cancelLongPress()
+        super.onMoveEvent(x, y, pointerId, eventTime)
+    }
+
+    override fun onUpEvent(x: Int, y: Int, pointerId: Int, eventTime: Long) {
+        cancelLongPress()
+        if (isLongPressed) return
+        super.onUpEvent(x, y, pointerId, eventTime)
+    }
+
+    override fun dismissPopupKeysPanel() {
+        cancelLongPress()
+        super.dismissPopupKeysPanel()
+    }
+
+    override fun cancelLongPress() {
+        super.cancelLongPress()
+        longPressRunnable?.let { removeCallbacks(it) }
+        longPressRunnable = null
+        longPressKey = null
     }
 
     override fun onKeyInput(key: Key, x: Int, y: Int) {

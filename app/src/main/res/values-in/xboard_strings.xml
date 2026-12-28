@@ -65,4 +65,7 @@
     <string name="xboard_no_browser">Tidak ada aplikasi untuk membuka Google Password Manager</string>
     <string name="xboard_autofill">Saran password</string>
     <string name="xboard_autofill_summary">Tampilkan akun tersimpan dari layanan isi otomatis (misalnya Google) di atas keyboard, dan tombol kunci di toolbar</string>
+    <string name="xboard_remove_suggestion">Hapus saran “%s”?</string>
+    <string name="xboard_suggestion_removed">“%s” dihapus</string>
+    <string name="xboard_undo">Urungkan</string>
 </resources>

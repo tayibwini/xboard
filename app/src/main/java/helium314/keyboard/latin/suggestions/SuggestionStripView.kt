@@ -19,6 +19,7 @@ import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.GestureDetector
 import android.view.GestureDetector.SimpleOnGestureListener
 import android.view.LayoutInflater
@@ -33,10 +34,12 @@ import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.KeyboardTypeface
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
@@ -60,7 +63,6 @@ import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.removeFirst
 import helium314.keyboard.latin.utils.removePinnedKey
 import helium314.keyboard.latin.utils.setToolbarButtonsActivatedStateOnPrefChange
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 import kotlin.math.min
 import androidx.core.view.isGone
@@ -206,6 +208,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private lateinit var listener: Listener
     private var suggestedWords = SuggestedWords.emptyInstance
     private var startIndexOfMoreSuggestions = 0
+    private var isShowingMessage = false // see showStripMessage
+    private var pendingRemoval: String? = null
+    private val finishRemovalRunnable = Runnable { restoreSuggestions() }
     private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
     private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
     private val moreSuggestionsView = moreSuggestionsContainer.findViewById<MoreSuggestionsView>(R.id.more_suggestions_view).apply {
@@ -220,12 +225,16 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                     return true
                 }
 
-                return if (!isExternalSuggestionVisible && !isToolbarShown && deltaY > 0 && dy < (-10).dpToPx(resources)) showMoreSuggestions()
+                return if (!isExternalSuggestionVisible && !isShowingMessage && !isToolbarShown && deltaY > 0 && dy < (-10).dpToPx(resources)) showMoreSuggestions()
                 else false
             }
         }
         gestureDetector = GestureDetector(context, slidingListener)
         onDismissed = { setMoreSuggestionsKeyIcon(false) }
+        onLongPress = {
+            AudioAndHapticFeedbackManager.getInstance().performHapticFeedback(this@SuggestionStripView, HapticEvent.KEY_LONG_PRESS)
+            askForRemoval(it)
+        }
     }
 
     // public stuff
@@ -256,7 +265,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     @JvmOverloads
     fun setToolbarVisibility(toolbarVisible: Boolean, animate: Boolean = true) {
         removeCallbacks(showToolbarRunnable)
-        if (toolbarVisible) dismissMoreSuggestionsPanel()
+        if (toolbarVisible) {
+            dismissMoreSuggestionsPanel()
+            if (isShowingMessage) restoreSuggestions()
+        }
         if (isToolbarShown == toolbarVisible && toolbarAnimator != null && animate) return // already on the way
         isToolbarShown = toolbarVisible
         toolbarAnimator?.let {
@@ -338,7 +350,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
     }
 
-    fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
+    fun setSuggestions(newSuggestions: SuggestedWords, isRtlLanguage: Boolean) {
+        val suggestions = finishRemoval(newSuggestions)
+        isShowingMessage = false
         clear()
         setRtl(isRtlLanguage)
         suggestedWords = suggestions
@@ -357,6 +371,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setExternalSuggestionView(view: View?, addCloseButton: Boolean) {
+        finishRemoval(suggestedWords)
+        if (isShowingMessage) {
+            isShowingMessage = false
+            updateKeys()
+        }
         clear()
         isExternalSuggestionVisible = true
         updateMoreSuggestionsKey()
@@ -411,6 +430,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         removeCallbacks(showToolbarRunnable)
+        if (pendingRemoval != null) finishRemoval(suggestedWords)
         toolbarAnimator?.end()
         dismissMoreSuggestionsPanel()
     }
@@ -495,48 +515,100 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
     }
 
-    @SuppressLint("ClickableViewAccessibility") // no need for View#performClick, we only return false mostly anyway
+    /** asks whether the word should be removed, more suggestions are opened with a separate key */
     private fun onLongClickSuggestion(wordView: TextView): Boolean {
-        var showIcon = true
-        if (wordView.tag is Int) {
-            val index = wordView.tag as Int
-            val type = suggestedWords.getInfo(index).sourceDict
-            if (type == Dictionary.DICTIONARY_USER_TYPED || type == Dictionary.DICTIONARY_HARDCODED)
-                showIcon = false
-        }
-        if (showIcon) {
-            val icon = KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_BIN, context)!!
-            Settings.getValues().mColors.setColor(icon, ColorType.REMOVE_SUGGESTION_ICON)
-            val w = icon.intrinsicWidth
-            val h = icon.intrinsicHeight
-            wordView.setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null)
-            wordView.ellipsize = TextUtils.TruncateAt.END
-            val downOk = AtomicBoolean(false)
-            wordView.setOnTouchListener { _, motionEvent ->
-                if (motionEvent.action == MotionEvent.ACTION_UP && downOk.get()) {
-                    val x = motionEvent.x
-                    val y = motionEvent.y
-                    if (0 < x && x < w && 0 < y && y < h) {
-                        removeSuggestion(wordView)
-                        wordView.cancelLongPress()
-                        wordView.isPressed = false
-                        return@setOnTouchListener true
-                    }
-                } else if (motionEvent.action == MotionEvent.ACTION_DOWN) {
-                    val x = motionEvent.x
-                    val y = motionEvent.y
-                    if (0 < x && x < w && 0 < y && y < h) {
-                        downOk.set(true)
-                    }
-                }
-                false
-            }
-        }
-        if (DebugFlags.DEBUG_ENABLED && (isShowingMoreSuggestionPanel || !showMoreSuggestions())) {
+        if (DebugFlags.DEBUG_ENABLED)
             showSourceDict(wordView)
-            return true
+        val info = (wordView.tag as? Int)?.let { suggestedWords.suggestedWordInfoList.getOrNull(it) } ?: return true
+        askForRemoval(info)
+        return true
+    }
+
+    private fun askForRemoval(info: SuggestedWordInfo) {
+        // these are not in any dictionary, so there is nothing to remove
+        if (info.sourceDict == Dictionary.DICTIONARY_USER_TYPED || info.sourceDict == Dictionary.DICTIONARY_HARDCODED) return
+        showStripMessage(
+            resources.getString(R.string.xboard_remove_suggestion, info.word),
+            createMessageButton(resources.getString(android.R.string.cancel), false) { restoreSuggestions() },
+            createMessageButton(resources.getString(R.string.delete), true) { removeWithUndo(info.word) }
+        )
+    }
+
+    /** the word is removed after some time, because words learned from the user could not be restored completely */
+    private fun removeWithUndo(word: String) {
+        showStripMessage(
+            resources.getString(R.string.xboard_suggestion_removed, word),
+            createMessageButton(resources.getString(R.string.xboard_undo), false) {
+                pendingRemoval = null
+                restoreSuggestions()
+            }
+        )
+        pendingRemoval = word
+        postDelayed(finishRemovalRunnable, UNDO_TIMEOUT)
+    }
+
+    /** suggestions without the word that was removed, if there is one */
+    private fun finishRemoval(suggestions: SuggestedWords): SuggestedWords {
+        removeCallbacks(finishRemovalRunnable)
+        val word = pendingRemoval ?: return suggestions
+        pendingRemoval = null
+        listener.removeSuggestion(word)
+        return SuggestedWords(
+            suggestions.filter { it.word != word },
+            suggestions.rawSuggestions?.filter { it.word != word },
+            suggestions.typedWordInfo, suggestions.typedWordValid, suggestions.willAutoCorrect,
+            suggestions.isObsoleteSuggestions, suggestions.inputStyle, suggestions.sequenceNumber
+        )
+    }
+
+    private fun restoreSuggestions() = setSuggestions(suggestedWords, direction != 1)
+
+    /** shows a text and buttons instead of suggestions, until [setSuggestions] is called */
+    private fun showStripMessage(text: String, vararg buttons: View) {
+        clear()
+        isShowingMessage = true
+        toolbarExpandKey.isVisible = false
+        pinnedKeys.isVisible = false
+        moreSuggestionsKey.isVisible = false
+        val textView = TextView(context, null, R.attr.suggestionWordStyle)
+        textView.text = text
+        textView.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        textView.ellipsize = TextUtils.TruncateAt.MIDDLE
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, MESSAGE_TEXT_SIZE_IN_DIP)
+        textView.setTextColor(Settings.getValues().mColors.get(ColorType.KEY_TEXT))
+        textView.setPadding(12.dpToPx(resources), 0, 4.dpToPx(resources), 0)
+        KeyboardTypeface.applyToTextView(textView)
+        suggestionsStrip.addView(textView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        for (button in buttons) suggestionsStrip.addView(button)
+        textView.announceForAccessibility(text)
+    }
+
+    private fun createMessageButton(text: String, isFilled: Boolean, onClick: () -> Unit): View {
+        val textColor = Settings.getValues().mColors.get(ColorType.KEY_TEXT) or -0x1000000
+        val button = TextView(context, null, R.attr.suggestionWordStyle)
+        button.text = text
+        button.setTextSize(TypedValue.COMPLEX_UNIT_DIP, MESSAGE_TEXT_SIZE_IN_DIP)
+        button.setPadding(14.dpToPx(resources), 0, 14.dpToPx(resources), 0)
+        KeyboardTypeface.applyToTextView(button)
+        if (isFilled) {
+            button.background = GradientDrawable().apply {
+                cornerRadius = 100.dpToPx(resources).toFloat()
+                setColor(textColor)
+            }
+            button.setTextColor(if (ColorUtils.calculateLuminance(textColor) > 0.5) Color.BLACK else Color.WHITE)
+        } else {
+            button.background = null
+            button.setTextColor(textColor)
         }
-        return showMoreSuggestions()
+        button.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, 32.dpToPx(resources)).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            marginEnd = 6.dpToPx(resources)
+        }
+        button.setOnClickListener {
+            AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_PRESS)
+            onClick()
+        }
+        return button
     }
 
     private fun showMoreSuggestions(): Boolean {
@@ -573,26 +645,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         KeyboardSwitcher.getInstance().showToast(text, true)
     }
 
-    private fun removeSuggestion(wordView: TextView) {
-        val word = wordView.text.toString()
-        listener.removeSuggestion(word)
-        moreSuggestionsView.dismissPopupKeysPanel()
-        // show suggestions, but without the removed word
-        val newSuggestedWords = SuggestedWords(
-            suggestedWords.filter { it.word != word },
-            suggestedWords.rawSuggestions?.filter { it.word != word },
-            suggestedWords.typedWordInfo, suggestedWords.typedWordValid, suggestedWords.willAutoCorrect,
-            suggestedWords.isObsoleteSuggestions, suggestedWords.inputStyle, suggestedWords.sequenceNumber
-        )
-        setSuggestions(newSuggestedWords, direction != 1)
-        if (!isToolbarShown) suggestionsStrip.isVisible = true
-
-        // Show the toolbar if no suggestions are left and the "Auto show toolbar" setting is enabled
-        if (this.suggestedWords.isEmpty() && Settings.getValues().mAutoShowToolbar) {
-            setToolbarVisibility(true)
-        }
-    }
-
     private fun clear() {
         removeCallbacks(showToolbarRunnable)
         suggestionsStrip.removeAllViews()
@@ -600,9 +652,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         if (!isToolbarShown)
             suggestionsStrip.isVisible = true
         dismissMoreSuggestionsPanel()
-        for (word in wordViews) {
-            word.setOnTouchListener(null)
-        }
     }
 
     private fun removeAllDebugInfoViews() {
@@ -669,6 +718,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         private const val DEBUG_INFO_TEXT_SIZE_IN_DIP = 6.5f
         private const val TOOLBAR_ANIMATION_DURATION = 220L
         private const val EMPTY_STRIP_TIMEOUT = 300L
+        private const val UNDO_TIMEOUT = 4000L
+        private const val MESSAGE_TEXT_SIZE_IN_DIP = 15f
         private val TAG = SuggestionStripView::class.java.simpleName
     }
 }
