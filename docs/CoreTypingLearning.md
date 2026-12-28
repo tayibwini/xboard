@@ -39,6 +39,11 @@ Dipanggil dari `PointerTracker.java` (sentuhan), `InputLogic.java` (kata selesai
 - Model terpisah: normal, lebar, satu tangan kiri, satu tangan kanan, melayang
 - Pelindung salah pencet untuk koma, titik, emoji, bahasa, ?123, shift, hapus, dan enter. Hanya di tepi tombol saat mengetik cepat, dan menyesuaikan kalau tombolnya langsung dibatalkan
 
+1.2.8
+
+- Statistik mengetik (Lanjutan > Statistik mengetik), untuk memeriksa mesin dengan data dari HP asli. Mati secara bawaan, berhenti setelah 7 hari, dan bisa dihapus. Isinya jumlah dan pasangan huruf yang tertukar, bukan kata atau urutan huruf. Password dan mode incognito tidak dihitung. Hanya keluar dari HP kalau dibagikan sendiri
+- "Tombol yang kena salah" dibandingkan "Masih salah setelah mesin" menunjukkan pengaruh mesin. Hanya kesalahan yang diperbaiki pengguna atau koreksi otomatis yang bisa dihitung, jadi angka sebenarnya lebih tinggi
+
 ## Hasil simulasi 1.2.1 ke 1.2.2
 
 Rata-rata 6 percobaan mengetik cepat, 6000 kata, jari dan koreksi kata buatan. Bukan hasil dari HP asli.
@@ -53,6 +58,5 @@ Dicoba tapi tidak dipakai: lebih jarang mengubah huruf langsung. Salah huruf nai
 
 ## Rencana
 
-- Ekspor statistik mengetik (angka saja, mati secara bawaan)
 - Penyaring sentuhan tidak sengaja di tepi layar, perlu data dari HP asli dulu
 - Sebaran jari per tombol

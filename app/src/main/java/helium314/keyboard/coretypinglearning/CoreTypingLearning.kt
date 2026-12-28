@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.view.Gravity
 import androidx.core.content.edit
 import helium314.keyboard.compat.isUserLocked
+import helium314.keyboard.coretypinglearning.TypingStats.Count
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyDetector
 import helium314.keyboard.keyboard.Keyboard
@@ -132,7 +133,7 @@ object CoreTypingLearning {
         try {
             File(context.filesDir, PERSONAL_LETTERS_FILE).takeIf { it.exists() }?.let { personalLetters.load(it.readBytes()) }
         } catch (_: Exception) { } // not important, will be learned again
-        wordLearner = WordLearner(new, personalLetters)
+        wordLearner = WordLearner(new, personalLetters).apply { onIntendedLetter = TypingStatistics::onChecked }
         model = new
         return new
     }
@@ -259,6 +260,7 @@ object CoreTypingLearning {
             }
         }
         if (best !== hitKey) {
+            TypingStatistics.count(Count.GUARDED)
             avoidedCode = hitKey.code
             keysSinceAvoided = 0
         }
@@ -277,7 +279,10 @@ object CoreTypingLearning {
                 0 -> { } // this is the replacement
                 1 -> if (code != KeyCode.DELETE) avoidedCode = 0
                 else -> {
-                    if (code == avoidedCode) guards[code]?.let { it.margin = (it.margin - 0.05f).coerceAtLeast(MIN_MARGIN) }
+                    if (code == avoidedCode) {
+                        guards[code]?.let { it.margin = (it.margin - 0.05f).coerceAtLeast(MIN_MARGIN) }
+                        TypingStatistics.count(Count.GUARDED_WRONG)
+                    }
                     avoidedCode = 0
                 }
             }
@@ -290,6 +295,7 @@ object CoreTypingLearning {
                 KeyCode.LANGUAGE_SWITCH -> code == KeyCode.LANGUAGE_SWITCH
                 else -> false
             }
+            if (isUndone) TypingStatistics.count(Count.GUARD_MISSED)
             previous.margin = (previous.margin + if (isUndone) 0.03f else -0.003f).coerceIn(MIN_MARGIN, previous.maxMargin)
         }
         guardedCode = if (guards.containsKey(code)) code else 0
@@ -310,15 +316,22 @@ object CoreTypingLearning {
         reset()
         if (wordLearner?.flush() == true) unsaved++
         if (unsaved > 0) model?.let { save(it) }
+        TypingStatistics.saveIfChanged()
     }
 
     /**
      * To be called when a word is finished.
      * @param chosenWord the word after correction, or the suggestion that was chosen
+     * @param isPicked whether the user has chosen a suggestion
      * @param learnLetters whether the order of letters in the word may be learned
      */
     @JvmStatic
-    fun onWordCommitted(typedWord: String, chosenWord: String, learnLetters: Boolean) {
+    fun onWordCommitted(typedWord: String, chosenWord: String, isPicked: Boolean, learnLetters: Boolean) {
+        TypingStatistics.count(Count.WORDS)
+        if (isPicked && chosenWord.startsWith(typedWord, true) && chosenWord.length > typedWord.length)
+            TypingStatistics.count(Count.COMPLETED)
+        else if (!chosenWord.equals(typedWord, true))
+            TypingStatistics.count(if (isPicked) Count.PICKED else Count.AUTO_CORRECTED)
         val learner = wordLearner ?: return
         val typed = lettersOf(typedWord)
         val chosen = lettersOf(chosenWord)
@@ -338,6 +351,7 @@ object CoreTypingLearning {
 
     @JvmStatic
     fun onCorrectionReverted() {
+        TypingStatistics.count(Count.REVERTED)
         wordLearner?.onRevert()
     }
 
@@ -355,18 +369,22 @@ object CoreTypingLearning {
         val learner = wordLearner ?: return
         val keyboard = detector.keyboard ?: return
         if (time - lastKeyTime > CONTEXT_TIMEOUT) reset() // cursor may have changed
+        val interval = time - lastKeyTime
         lastKeyTime = time
         val wasLetterBefore = wasLetter
         val letter = letterOf(key)
         wasLetter = letter != 0
         if (key.code == KeyCode.DELETE) {
             if (isRepeat) {
+                TypingStatistics.count(Count.HELD_DELETES)
                 reset()
                 learner.discard()
                 return
             }
             model.removeFromHistory()
             learner.onDelete()
+            TypingStatistics.count(Count.DELETES)
+            if (wasLetterBefore) TypingStatistics.count(Count.QUICK_DELETES)
             if (wasLetterBefore) mistakeRate += (1 - mistakeRate) * STYLE_LEARNING_RATE
             return
         }
@@ -378,12 +396,29 @@ object CoreTypingLearning {
             learner.onOther()
             return
         }
+        TypingStatistics.count(Count.LETTERS)
+        if (wasLetterBefore) TypingStatistics.onInterval(interval)
         if (duration in 20..300) tapDuration += (duration - tapDuration) * STYLE_LEARNING_RATE
         val hit = detector.detectHitKey(x, y)?.let { letterOf(it) } ?: 0
         val touchX = detector.getTouchX(x)
         val tap = WordLearner.Tap(letter, if (hit == 0) letter else hit, touchX.toFloat(), detector.getTouchY(y).toFloat(),
-            getLayout(detector), getZone(touchX, detector), getGeometry(keyboard))
+            getLayout(detector), getZone(touchX, detector), getGeometry(keyboard),
+            wasLetterBefore && interval < 200)
         onLearned(learner.onLetter(tap))
+    }
+
+    /** state of the engine for [TypingStatistics], only averages */
+    fun describe(): String? {
+        val model = getModel() ?: return null
+        fun Float.format() = String.format(Locale.ROOT, "%.2f", this)
+        return listOf(
+            "Lama ketukan: ${tapDuration.toInt()} ms",
+            "Tingkat hapus: ${mistakeRate.format()}",
+            "Kepercayaan: ${model.trust.format()}",
+            "Sebaran: ${model.varianceX.format()} x ${model.varianceY.format()}",
+            "Pelindung: " + guards.values.joinToString(" ") { it.margin.format() },
+            "Geser per zona: " + model.zones.filter { it.weight > 0f }.joinToString(" ") { "${it.x.format()}/${it.y.format()}" },
+        ).joinToString("\n")
     }
 
     private fun onLearned(learned: Boolean) {

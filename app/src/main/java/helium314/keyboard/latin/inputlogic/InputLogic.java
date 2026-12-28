@@ -2478,7 +2478,8 @@ public final class InputLogic {
         // what user typed. Note: currently this is done much later in
         // LastComposedWord#didCommitTypedWord by string equality of the remembered
         // strings.
-        CoreTypingLearning.onWordCommitted(mWordComposer.getTypedWord(), chosenWord, settingsValues.needsToLookupSuggestions()
+        CoreTypingLearning.onWordCommitted(mWordComposer.getTypedWord(), chosenWord,
+                commitType == LastComposedWord.COMMIT_TYPE_MANUAL_PICK, settingsValues.needsToLookupSuggestions()
                 && !KtxKt.prefs(mLatinIME).getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE));
         mLastComposedWord = mWordComposer.commitWord(commitType, chosenWord, separatorString, ngramContext);
         if (DebugFlags.DEBUG_ENABLED) {

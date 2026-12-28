@@ -37,6 +37,7 @@ import helium314.keyboard.latin.common.InputPointers;
 import helium314.keyboard.latin.define.DebugFlags;
 import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.coretypinglearning.CoreTypingLearning;
+import helium314.keyboard.coretypinglearning.TypingStatistics;
 import helium314.keyboard.xboard.HeldDelete;
 import helium314.keyboard.latin.settings.SettingsValues;
 import helium314.keyboard.latin.utils.KtxKt;
@@ -715,6 +716,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                     Log.w(TAG, String.format(Locale.US, "[%d] onDownEvent:"
                             + " ignore potential noise: time=%d distance=%d",
                             mPointerId, deltaT, distance));
+                TypingStatistics.onBounce();
                 cancelTrackingForAction();
                 return;
             }
@@ -729,6 +731,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (key != null && !key.isModifier() && getActivePointerTrackerCount() > 0 && mKeyboard != null
                 && downInterval < (isNextToSpace ? 35 : 12)
                 && getDistance(x, y, sLastDownX, sLastDownY) < mKeyboard.mMostCommonKeyWidth * 1.2f) {
+            TypingStatistics.onBounce();
             cancelTrackingForAction();
             return;
         }
@@ -736,6 +739,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (keyCode > 0 && Character.isLetter(keyCode) && keyCode == sLastDownCode
                 && CoreTypingLearning.isBounce(eventTime - sLastInputTime, downInterval)
                 && getDistance(x, y, sLastDownX, sLastDownY) < sParams.mTouchNoiseThresholdDistance) {
+            TypingStatistics.onBounce();
             cancelTrackingForAction();
             return;
         }

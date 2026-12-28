@@ -84,6 +84,7 @@ fun AdvancedSettingsScreen(
         Settings.PREF_MORE_POPUP_KEYS,
         Settings.PREF_TIMESTAMP_FORMAT,
         SettingsWithoutKey.BACKUP_RESTORE,
+        SettingsWithoutKey.TYPING_STATISTICS,
         if (BuildConfig.DEBUG || prefs.getBoolean(DebugSettings.PREF_SHOW_DEBUG_SETTINGS, Defaults.PREF_SHOW_DEBUG_SETTINGS))
             SettingsWithoutKey.DEBUG_SETTINGS else null,
         R.string.xboard_online_category,
@@ -236,6 +237,13 @@ fun createAdvancedSettings(context: Context) = listOf(
             stringResource(LocaleKeyboardInfos.morePopupKeysResId(setting)) to setting
         }
         ListPreference(it, items, Defaults.PREF_MORE_POPUP_KEYS) { KeyboardLayoutSet.onSystemLocaleChanged() }
+    },
+    Setting(context, SettingsWithoutKey.TYPING_STATISTICS, R.string.xboard_statistics, R.string.xboard_statistics_summary) {
+        Preference(
+            name = it.title,
+            description = it.description,
+            onClick = { SettingsDestination.navigateTo(SettingsDestination.TypingStatistics) }
+        ) { NextScreenIcon() }
     },
     Setting(context, SettingsWithoutKey.BACKUP_RESTORE, R.string.backup_restore_title) {
         BackupRestorePreference(it)

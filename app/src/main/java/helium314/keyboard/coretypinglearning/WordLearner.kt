@@ -14,11 +14,15 @@ class WordLearner(private val model: TypingModel, private val personalLetters: P
     class Geometry(val centerX: FloatArray, val centerY: FloatArray, val width: FloatArray, val height: FloatArray)
 
     /** @param typed the letter that was typed, @param hit the letter whose key was hit */
-    class Tap(val typed: Int, val hit: Int, val x: Float, val y: Float, val layout: Int, val zone: Int, val geometry: Geometry)
+    class Tap(val typed: Int, val hit: Int, val x: Float, val y: Float, val layout: Int, val zone: Int, val geometry: Geometry,
+              val isFast: Boolean = false)
 
     private class Deleted(val tap: Tap, val index: Int)
 
     private class Word(val typed: IntArray, val taps: List<Tap>, val deleted: List<Deleted>, val chosen: IntArray, val learnLetters: Boolean)
+
+    /** called for each letter when it's known which one was intended, for statistics only */
+    var onIntendedLetter: ((tap: Tap, intended: Int) -> Unit)? = null
 
     private val taps = ArrayList<Tap>()
     private val deleted = ArrayList<Deleted>()
@@ -132,6 +136,8 @@ class WordLearner(private val model: TypingModel, private val personalLetters: P
         if (g.width[letter - 1] <= 0f) return // letter does not exist on this keyboard
         val x = (tap.x - g.centerX[letter - 1]) / g.width[letter - 1]
         val y = (tap.y - g.centerY[letter - 1]) / g.height[letter - 1]
+        // also mistakes that are too far away for learning, but not if the letter is somewhere else (wrong spelling)
+        if (abs(x) < STATISTICS_DISTANCE && abs(y) < STATISTICS_DISTANCE) onIntendedLetter?.invoke(tap, letter)
         if (!model.learn(letter, x, y, tap.layout, tap.zone, amount)) return // too far away, not a typing mistake
         if (tap.typed == tap.hit) return
         if (letter == tap.typed) model.onDecisionAccepted()
@@ -141,6 +147,8 @@ class WordLearner(private val model: TypingModel, private val personalLetters: P
     companion object {
         private const val MAX_WORD_LENGTH = 40
         private const val MAX_PENDING = 2
+        /** in key sizes, direct neighbors only */
+        private const val STATISTICS_DISTANCE = 1.6f
         private const val CORRECTED_WEIGHT = 1.5f
 
         /**

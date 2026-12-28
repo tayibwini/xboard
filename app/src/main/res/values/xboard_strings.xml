@@ -40,4 +40,13 @@
     <string name="xboard_remove_suggestion">Remove “%s” from suggestions?</string>
     <string name="xboard_suggestion_removed">“%s” removed</string>
     <string name="xboard_undo">Undo</string>
+    <string name="xboard_statistics">Typing statistics</string>
+    <string name="xboard_statistics_summary">Numbers for checking how well the keyboard adapts to you</string>
+    <string name="xboard_statistics_record">Record statistics</string>
+    <string name="xboard_statistics_record_summary">Only numbers and which letters get mixed up, never the text you type. Passwords and incognito mode are not counted. Stops after 7 days.</string>
+    <string name="xboard_statistics_share">Share</string>
+    <string name="xboard_statistics_share_summary">Sends the text shown below to an app you choose</string>
+    <string name="xboard_statistics_delete">Delete statistics</string>
+    <string name="xboard_statistics_delete_message">Stop recording and delete all numbers?</string>
+    <string name="xboard_statistics_restart_message">Start again? The previous numbers will be deleted.</string>
 </resources>
