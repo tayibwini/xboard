@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package helium314.keyboard.xboard
+package helium314.keyboard.coretypinglearning
 
 import kotlin.math.abs
 import kotlin.math.max

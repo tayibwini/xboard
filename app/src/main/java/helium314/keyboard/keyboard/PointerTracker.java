@@ -36,7 +36,7 @@ import helium314.keyboard.latin.common.CoordinateUtils;
 import helium314.keyboard.latin.common.InputPointers;
 import helium314.keyboard.latin.define.DebugFlags;
 import helium314.keyboard.latin.settings.Settings;
-import helium314.keyboard.xboard.TouchModel;
+import helium314.keyboard.coretypinglearning.CoreTypingLearning;
 import helium314.keyboard.latin.settings.SettingsValues;
 import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.Log;
@@ -332,7 +332,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             if (sLastInputCode == Constants.CODE_SPACE) {
                 // no second space (would insert a period), but allow opening emojis quickly after finishing a word
                 if (!isClearlyInsideKey(key, x, y)
-                        || TouchModel.isErrorProne()) return;
+                        || CoreTypingLearning.isErrorProne()) return;
                 altersCode = false;
             } else {
                 altersCode = true;
@@ -356,11 +356,11 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             sTypingTimeRecorder.onCodeInput(code, eventTime);
             sLastInputCode = code;
             sLastInputTime = eventTime;
-            if (usesTouchModel()) {
+            if (usesTypingLearning()) {
                 if (Settings.getValues().mInputAttributes.mIsPasswordField)
-                    TouchModel.reset();
+                    CoreTypingLearning.reset();
                 else
-                    TouchModel.onKeyTyped(key, x, y, eventTime, (int) (eventTime - mDownTime), isKeyRepeat, mKeyDetector);
+                    CoreTypingLearning.onKeyTyped(key, x, y, eventTime, (int) (eventTime - mDownTime), isKeyRepeat, mKeyDetector);
             }
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
                 sListener.onTextInput(key.getOutputText());
@@ -547,8 +547,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         CoordinateUtils.set(mDownCoordinates, x, y);
         mBogusMoveEventDetector.onDownKey();
         Key key = onMoveKeyInternal(x, y);
-        if (key != null && usesTouchModel())
-            key = TouchModel.correct(key, x, y, eventTime,
+        if (key != null && usesTypingLearning())
+            key = CoreTypingLearning.correct(key, x, y, eventTime,
                     isTextField() && getActivePointerTrackerCount() <= 1, mKeyDetector);
         return onMoveToNewKey(key, x, y);
     }
@@ -558,7 +558,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         return Settings.getValues().mInputAttributes.mShouldShowSuggestions;
     }
 
-    private boolean usesTouchModel() {
+    private boolean usesTypingLearning() {
         return mKeyboard != null && mKeyboard.mId.getElement().isAlphabet()
                 && mKeyDetector.getKeyboard() == mKeyboard;
     }
@@ -706,7 +706,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
         // Naive up-to-down noise filter.
         final long deltaT = eventTime - mUpTime;
-        if (TouchModel.isBounce(deltaT, eventTime - mDownTime)) {
+        if (CoreTypingLearning.isBounce(deltaT, eventTime - mDownTime)) {
             final int distance = getDistance(x, y, mLastX, mLastY);
             if (distance < sParams.mTouchNoiseThresholdDistance) {
                 if (DEBUG_MODE)
@@ -732,7 +732,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
         // same as noise filter above, but the screen may use a different pointer id for the second touch
         if (keyCode > 0 && Character.isLetter(keyCode) && keyCode == sLastDownCode
-                && TouchModel.isBounce(eventTime - sLastInputTime, downInterval)
+                && CoreTypingLearning.isBounce(eventTime - sLastInputTime, downInterval)
                 && getDistance(x, y, sLastDownX, sLastDownY) < sParams.mTouchNoiseThresholdDistance) {
             cancelTrackingForAction();
             return;
@@ -1317,7 +1317,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         // When typing fast, the finger often slips off the key before it is lifted. Without this, the letter would be
         // discarded (or replaced by its neighbor), though the key that was hit first is the intended one.
         if (!mIsAllowedDraggingFinger && !sGestureEnabler.shouldHandleGesture()
-                && eventTime - mDownTime < TouchModel.getQuickTapTimeout()) {
+                && eventTime - mDownTime < CoreTypingLearning.getQuickTapTimeout()) {
             return false;
         }
         // Here curKey points to the different key from newKey.

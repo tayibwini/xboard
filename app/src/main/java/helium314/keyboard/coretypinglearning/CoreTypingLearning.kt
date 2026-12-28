@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package helium314.keyboard.xboard
+package helium314.keyboard.coretypinglearning
 
 import android.content.Context
 import androidx.core.content.edit
@@ -10,10 +10,11 @@ import helium314.keyboard.latin.settings.Settings
 import kotlin.math.abs
 
 /**
+ * Entry point of CoreTypingLearning, the typing engine of Xboard (see docs/CoreTypingLearning.md).
  * Connects [TypingModel] to the keyboard, and stores what it learned. Also adjusts the filters for unintentional
  * touches to the typing style. Only averages are stored, never what was typed.
  */
-object TouchModel {
+object CoreTypingLearning {
     private const val FILE = "touch_model"
     private const val LETTER_COSTS_ASSET = "letter_costs.bin"
     private const val SAVE_INTERVAL = 25
