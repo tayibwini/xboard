@@ -741,6 +741,12 @@ private object AppUpgrade {
                 remove(Settings.PREF_AUTO_HIDE_TOOLBAR)
             }
         }
+        if (oldVersion <= 4313) {
+            // gesture data gathering was removed, also delete its settings and files (the database is handled in Database)
+            val gestureDataPrefs = prefs.all.keys.filter { it.startsWith("gesture_data_") }
+            prefs.edit { gestureDataPrefs.forEach { remove(it) } }
+            File(context.filesDir, "gesture_data").deleteRecursively()
+        }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }

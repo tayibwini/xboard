@@ -18,22 +18,36 @@ permissions:
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # Pull requests from forks can contain a changed "Build APK" workflow, so only accept builds started in this repository
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'workflow_dispatch' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+      # certificate of the Xboard signing key (public), other APKs are never published
+      CERT_SHA256: 3a0be4abb30b9cb7733d5764e44d4a55a6d558417e4087cdd68c5937b669ec21
     steps:
       - name: Download, verify and publish
         run: |
           set -euo pipefail
+          # same conditions as above, for runs entered manually
+          RUN=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '[.conclusion, .event, .head_branch, .head_repository.full_name, .path] | join(" ")')
+          test "$RUN" = "success workflow_dispatch main $GH_REPO .github/workflows/build-apk.yml"
           gh run download "$RUN_ID" -n Xboard-apk -D out
           APK=$(find out -name '*-release.apk' | head -1)
           test -n "$APK"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -c 4 "$APK"
           "$BT/apksigner" verify --print-certs "$APK" | tee cert.txt
+          # there must be exactly one signer, and it must be ours
+          DIGESTS=$(grep -i "certificate SHA-256 digest" cert.txt | sed 's/.*: *//' | sort -u)
+          test "$DIGESTS" = "$CERT_SHA256"
           INFO=$("$BT/aapt2" dump badging "$APK" | grep -E "^package|dkVersion|^native-code")
           VERSION=$(echo "$INFO" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
           SHA=$(gh run view "$RUN_ID" --json headSha -q .headSha)

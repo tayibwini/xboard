@@ -10,7 +10,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      # the key itself is only available in the step that needs it
+      HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
       KLIPY_API_KEY: ${{ secrets.KLIPY_API_KEY }}
     steps:
       - uses: actions/checkout@v4
@@ -26,12 +27,13 @@ jobs:
 
       # without a keystore: debug APK, signed with a key that changes on every run
       - name: Build debug APK
-        if: env.KEYSTORE_BASE64 == ''
+        if: env.HAS_KEYSTORE != 'true'
         run: ./gradlew assembleDebug
 
       - name: Build signed release APK
-        if: env.KEYSTORE_BASE64 != ''
+        if: env.HAS_KEYSTORE == 'true'
         env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           XBOARD_KEYSTORE: ${{ runner.temp }}/xboard.jks
           XBOARD_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           XBOARD_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
