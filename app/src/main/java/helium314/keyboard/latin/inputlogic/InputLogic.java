@@ -77,6 +77,9 @@ import helium314.keyboard.latin.utils.TextAtCursor;
 import helium314.keyboard.latin.utils.TextPlacement;
 import helium314.keyboard.latin.utils.TimestampKt;
 
+import helium314.keyboard.coretypinglearning.CoreTypingLearning;
+import helium314.keyboard.latin.settings.Defaults;
+import helium314.keyboard.latin.utils.KtxKt;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -1924,6 +1927,7 @@ public final class InputLogic {
             }
         }
         mConnection.deleteTextBeforeCursor(deleteLength);
+        CoreTypingLearning.onCorrectionReverted();
         if (!TextUtils.isEmpty(committedWord)) {
             unlearnWord(committedWordString, inputTransaction.getSettingsValues(), DictionaryFacilitator.UnlearnEvent.REVERT);
         }
@@ -2442,6 +2446,8 @@ public final class InputLogic {
         // what user typed. Note: currently this is done much later in
         // LastComposedWord#didCommitTypedWord by string equality of the remembered
         // strings.
+        CoreTypingLearning.onWordCommitted(mWordComposer.getTypedWord(), chosenWord, settingsValues.needsToLookupSuggestions()
+                && !KtxKt.prefs(mLatinIME).getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE));
         mLastComposedWord = mWordComposer.commitWord(commitType, chosenWord, separatorString, ngramContext);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;

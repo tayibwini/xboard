@@ -775,7 +775,7 @@ public class LatinIME extends InputMethodService implements
 
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
         super.onStartInputView(editorInfo, restarting);
-        if (!restarting) CoreTypingLearning.reset();
+        if (!restarting) CoreTypingLearning.onInputChanged();
 
         setGestureDataGatheringMode(editorInfo, restarting);
 
@@ -948,6 +948,7 @@ public class LatinIME extends InputMethodService implements
 
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        CoreTypingLearning.onInputChanged();
         Log.i(TAG, "onFinishInputView");
         cleanupInternalStateForFinishInput();
     }
@@ -1373,7 +1374,7 @@ public class LatinIME extends InputMethodService implements
         InputTransaction completeInputTransaction = mInputLogic.onPickSuggestionManually(
                 mSettings.getCurrent(), suggestionInfo, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
         updateStateAfterInputTransaction(completeInputTransaction);
-        CoreTypingLearning.reset();
+        CoreTypingLearning.onSuggestionPicked();
     }
 
     /**

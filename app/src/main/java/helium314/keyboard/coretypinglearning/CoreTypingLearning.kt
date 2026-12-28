@@ -2,26 +2,40 @@
 package helium314.keyboard.coretypinglearning
 
 import android.content.Context
+import android.os.SystemClock
+import android.view.Gravity
 import androidx.core.content.edit
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyDetector
+import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.settings.Settings
+import java.io.File
+import java.util.Locale
+import java.util.concurrent.Executors
 import kotlin.math.abs
 
 /**
  * Entry point of CoreTypingLearning, the typing engine of Xboard (see docs/CoreTypingLearning.md).
  * Connects [TypingModel] to the keyboard, and stores what it learned. Also adjusts the filters for unintentional
- * touches to the typing style. Only averages are stored, never what was typed.
+ * touches to the typing style. 
+ * Learns from finished words, see [WordLearner]. Only averages and counts of letters are stored, never what was typed.
  */
 object CoreTypingLearning {
     private const val FILE = "touch_model"
     private const val LETTER_COSTS_ASSET = "letter_costs.bin"
-    private const val SAVE_INTERVAL = 25
+    /** number of words */
+    private const val SAVE_INTERVAL = 10
     /** previous letters are only considered if typing was not interrupted for longer than this (ms) */
     private const val CONTEXT_TIMEOUT = 5000
     /** weight of a new letter for tap duration and mistakes */
     private const val STYLE_LEARNING_RATE = 0.01f
+    /** a key is typed fast if the previous letter was typed within this time (ms) */
+    private const val FAST_TYPING_INTERVAL = 400
+    /** a key is considered a mistake if it is undone within this time (ms) */
+    private const val UNDO_INTERVAL = 1500
+    private const val MIN_MARGIN = 0.04f
     private const val DEFAULT_TAP_DURATION = 100f
     private const val DEFAULT_MISTAKE_RATE = 0.08f
 
@@ -38,15 +52,39 @@ object CoreTypingLearning {
     @JvmStatic
     val isErrorProne: Boolean get() = mistakeRate > 0.12f
 
-    /** a letter that was typed, [x] and [y] are the touch position */
-    private class Tap(val letter: Int, val x: Int, val y: Int, val hitLetter: Int, val time: Long)
+    private const val PERSONAL_LETTERS_FILE = "personal_letters.bin"
 
     private var model: TypingModel? = null
-    private var lastTap: Tap? = null
-    private var deletedTap: Tap? = null
+    private val personalLetters = PersonalLetters()
+    private var wordLearner: WordLearner? = null
+    private val executor by lazy { Executors.newSingleThreadExecutor() }
     private var lastKeyTime = 0L
+    private var wasLetter = false
     private var isContextKnown = false
     private var unsaved = 0
+
+    private var geometry: WordLearner.Geometry? = null
+    private var geometryKeyboard: Keyboard? = null
+
+    /** key other than letters that may be hit by mistake, touches close to letters or space bar don't type it while typing fast */
+    private class Guard(var margin: Float, val maxMargin: Float)
+    private val guards = linkedMapOf(
+        ','.code to Guard(0.12f, 0.3f),
+        '.'.code to Guard(0.1f, 0.25f),
+        KeyCode.EMOJI to Guard(0.15f, 0.3f),
+        KeyCode.LANGUAGE_SWITCH to Guard(0.15f, 0.3f),
+        KeyCode.SYMBOL_ALPHA to Guard(0.12f, 0.25f),
+        // used very often, so only change touches at the very edge
+        KeyCode.SHIFT to Guard(0.06f, 0.06f),
+        KeyCode.DELETE to Guard(0.05f, 0.05f),
+        Constants.CODE_ENTER to Guard(0.06f, 0.06f),
+    )
+    /** the last guarded key that was typed */
+    private var guardedCode = 0
+    private var guardedTime = 0L
+    /** the guarded key that was not typed because the touch was close to a different key */
+    private var avoidedCode = 0
+    private var keysSinceAvoided = 0
 
     /**
      * Screens sometimes lose contact for a moment and report one tap as two. Fingers can't repeat a tap that fast,
@@ -67,7 +105,7 @@ object CoreTypingLearning {
         } catch (_: Exception) {
             null
         }
-        val new = TypingModel(costs)
+        val new = TypingModel(costs, personalLetters)
         val prefs = preferences(context)
         tapDuration = prefs.getFloat("duration", DEFAULT_TAP_DURATION)
         mistakeRate = prefs.getFloat("mistakes", DEFAULT_MISTAKE_RATE)
@@ -85,14 +123,21 @@ object CoreTypingLearning {
                 zone.weight = prefs.getInt("n$i", 0).coerceAtMost(150).toFloat()
             }
         }
+        prefs.getString("guards", "").orEmpty().split(",").mapNotNull { it.toFloatOrNull() }.takeIf { it.size == guards.size }
+            ?.let { values -> guards.values.forEachIndexed { i, guard -> guard.margin = values[i].coerceIn(MIN_MARGIN, guard.maxMargin) } }
+        try {
+            File(context.filesDir, PERSONAL_LETTERS_FILE).takeIf { it.exists() }?.let { personalLetters.load(it.readBytes()) }
+        } catch (_: Exception) { } // not important, will be learned again
+        wordLearner = WordLearner(new, personalLetters)
         model = new
         return new
     }
 
     private fun readOffsets(string: String?, offsets: Array<TypingModel.Offset>) {
         val values = string.orEmpty().split(",").mapNotNull { it.toFloatOrNull() }
-        if (values.size != 3 * offsets.size) return
-        offsets.forEachIndexed { i, offset ->
+        if (values.size % 3 != 0 || values.size > 3 * offsets.size) return
+        // there were less layouts in older versions
+        offsets.take(values.size / 3).forEachIndexed { i, offset ->
             offset.x = values[3 * i]
             offset.y = values[3 * i + 1]
             offset.weight = values[3 * i + 2]
@@ -111,6 +156,15 @@ object CoreTypingLearning {
             putFloat("varianceY", model.varianceY)
             putString("zones", write(model.zones))
             putString("keys", write(model.keys))
+            putString("guards", guards.values.joinToString(",") { it.margin.toString() })
+        }
+        val bytes = personalLetters.toBytes()
+        executor.execute {
+            try {
+                val temp = File(context.filesDir, "$PERSONAL_LETTERS_FILE.tmp")
+                temp.writeBytes(bytes)
+                temp.renameTo(File(context.filesDir, PERSONAL_LETTERS_FILE))
+            } catch (_: Exception) { } // try again next time
         }
     }
 
@@ -124,8 +178,31 @@ object CoreTypingLearning {
     private fun candidate(key: Key, letter: Int) =
         TypingModel.Candidate(letter, key.x + key.width / 2f, key.y + key.height / 2f, key.width.toFloat(), key.height.toFloat())
 
-    private fun getLayout(detector: KeyDetector) = detector.keyboard.let {
-        if (it != null && it.mOccupiedWidth > 2.5f * it.mOccupiedHeight) 1 else 0
+    private fun getLayout(detector: KeyDetector): Int {
+        val settings = Settings.getValues()
+        val keyboard = detector.keyboard
+        return when {
+            settings.mIsFloatingKeyboard -> 4
+            settings.mOneHandedModeEnabled -> if (settings.mOneHandedModeGravity == Gravity.LEFT) 2 else 3
+            keyboard != null && keyboard.mOccupiedWidth > 2.5f * keyboard.mOccupiedHeight -> 1
+            else -> 0
+        }
+    }
+
+    private fun getGeometry(keyboard: Keyboard): WordLearner.Geometry {
+        geometry?.let { if (geometryKeyboard === keyboard) return it }
+        val new = WordLearner.Geometry(FloatArray(26), FloatArray(26), FloatArray(26), FloatArray(26))
+        for (key in keyboard.sortedKeys) {
+            val i = letterOf(key) - 1
+            if (i < 0 || new.width[i] > 0f || key.width <= 0 || key.height <= 0) continue
+            new.centerX[i] = key.x + key.width / 2f
+            new.centerY[i] = key.y + key.height / 2f
+            new.width[i] = key.width.toFloat()
+            new.height[i] = key.height.toFloat()
+        }
+        geometry = new
+        geometryKeyboard = keyboard
+        return new
     }
 
     private fun getZone(touchX: Int, detector: KeyDetector) =
@@ -133,12 +210,12 @@ object CoreTypingLearning {
 
     /**
      * @param isText whether normal text is entered (no password, web address or similar), and all previous letters are known
-     * @return the key the user most likely wanted to hit, only changes between letters
+     * @return the key the user most likely wanted to hit
      */
     @JvmStatic
     fun correct(hitKey: Key, x: Int, y: Int, time: Long, isText: Boolean, detector: KeyDetector): Key {
-        if (letterOf(hitKey) == 0) return hitKey
         val model = getModel() ?: return hitKey
+        if (letterOf(hitKey) == 0) return avoidMistake(hitKey, x, y, time, detector)
         val keyboard = detector.keyboard ?: return hitKey
         val touchX = detector.getTouchX(x)
         val touchY = detector.getTouchY(y)
@@ -150,66 +227,162 @@ object CoreTypingLearning {
         return keys[candidates.indexOf(best)]
     }
 
+    /** while typing fast, touches at the border of e.g. comma or emoji key are meant for the letter or space bar next to it */
+    private fun avoidMistake(hitKey: Key, x: Int, y: Int, time: Long, detector: KeyDetector): Key {
+        val guard = guards[hitKey.code] ?: return hitKey
+        if (!wasLetter || time - lastKeyTime !in 0..FAST_TYPING_INTERVAL) return hitKey
+        val touchX = detector.getTouchX(x)
+        val touchY = detector.getTouchY(y)
+        var best = hitKey
+        var bestDepth = guard.margin
+        for (key in detector.keyboard?.getNearestKeys(touchX, touchY) ?: return hitKey) {
+            if (letterOf(key) == 0 && key.code != Constants.CODE_SPACE) continue
+            // only direct neighbors
+            val isAbove = abs(key.y + key.height - hitKey.y) < hitKey.height / 3 && touchX >= key.x && touchX <= key.x + key.width
+            val isLeft = abs(key.x + key.width - hitKey.x) < hitKey.width / 3
+            val isRight = abs(hitKey.x + hitKey.width - key.x) < hitKey.width / 3
+            val isBeside = (isLeft || isRight) && touchY >= key.y && touchY <= key.y + key.height
+            // how far the finger is inside the key that was hit, seen from the other key
+            val depth = when {
+                isAbove -> (touchY - hitKey.y) / hitKey.height.coerceAtLeast(1).toFloat()
+                isBeside && isLeft -> (touchX - hitKey.x) / hitKey.width.coerceAtLeast(1).toFloat()
+                isBeside -> (hitKey.x + hitKey.width - touchX) / hitKey.width.coerceAtLeast(1).toFloat()
+                else -> continue
+            }
+            if (depth < bestDepth) {
+                best = key
+                bestDepth = depth
+            }
+        }
+        if (best !== hitKey) {
+            avoidedCode = hitKey.code
+            keysSinceAvoided = 0
+        }
+        return best
+    }
+
+    /**
+     * Learns whether keys other than letters are typed by mistake, i.e. whether the user undoes it immediately.
+     * To be called for all keys, also if the keyboard does not contain letters.
+     */
+    @JvmStatic
+    fun onAnyKey(code: Int, time: Long) {
+        if (avoidedCode != 0) {
+            // the key was avoided, but the user deletes the replacement and hits the key again: it was no mistake
+            when (keysSinceAvoided++) {
+                0 -> { } // this is the replacement
+                1 -> if (code != KeyCode.DELETE) avoidedCode = 0
+                else -> {
+                    if (code == avoidedCode) guards[code]?.let { it.margin = (it.margin - 0.05f).coerceAtLeast(MIN_MARGIN) }
+                    avoidedCode = 0
+                }
+            }
+        }
+        val previous = guards[guardedCode]
+        if (previous != null) {
+            val isUndone = time - guardedTime < UNDO_INTERVAL && when (guardedCode) {
+                ','.code, '.'.code -> code == KeyCode.DELETE
+                KeyCode.EMOJI, KeyCode.SYMBOL_ALPHA -> code == KeyCode.ALPHA || code == KeyCode.SYMBOL_ALPHA
+                KeyCode.LANGUAGE_SWITCH -> code == KeyCode.LANGUAGE_SWITCH
+                else -> false
+            }
+            previous.margin = (previous.margin + if (isUndone) 0.03f else -0.003f).coerceIn(MIN_MARGIN, previous.maxMargin)
+        }
+        guardedCode = if (guards.containsKey(code)) code else 0
+        guardedTime = time
+    }
+
     /** forgets the previous letters, for passwords and if text was changed by something other than typing */
     @JvmStatic
     fun reset() {
-        lastTap = null
-        deletedTap = null
+        wasLetter = false
         isContextKnown = false
         model?.resetHistory()
+    }
+
+    /** to be called when the user starts or stops typing in a text field */
+    @JvmStatic
+    fun onInputChanged() {
+        reset()
+        if (wordLearner?.flush() == true) unsaved++
+        if (unsaved > 0) model?.let { save(it) }
+    }
+
+    /**
+     * To be called when a word is finished.
+     * @param chosenWord the word after correction, or the suggestion that was chosen
+     * @param learnLetters whether the order of letters in the word may be learned
+     */
+    @JvmStatic
+    fun onWordCommitted(typedWord: String, chosenWord: String, learnLetters: Boolean) {
+        val learner = wordLearner ?: return
+        val typed = lettersOf(typedWord)
+        val chosen = lettersOf(chosenWord)
+        if (typed == null || chosen == null) learner.onOther()
+        else onLearned(learner.onCommit(typed, chosen, learnLetters && chosenWord.none { it.isWhitespace() }))
+    }
+
+    /** to be called after the user has chosen a suggestion */
+    @JvmStatic
+    fun onSuggestionPicked() {
+        // next is the start of a new word
+        reset()
+        model?.addToHistory(0)
+        isContextKnown = true
+        lastKeyTime = SystemClock.uptimeMillis()
+    }
+
+    @JvmStatic
+    fun onCorrectionReverted() {
+        wordLearner?.onRevert()
+    }
+
+    /** null if the word contains letters that are not a..z */
+    private fun lettersOf(word: String): IntArray? {
+        val letters = word.lowercase(Locale.ROOT).filter { it.isLetter() }
+        if (letters.any { it !in 'a'..'z' }) return null
+        return IntArray(letters.length) { letters[it] - 'a' + 1 }
     }
 
     /** to be called for each key typed, [x] and [y] are the position where the finger touched the screen, [duration] is in ms */
     @JvmStatic
     fun onKeyTyped(key: Key, x: Int, y: Int, time: Long, duration: Int, isRepeat: Boolean, detector: KeyDetector) {
         val model = getModel() ?: return
-        if (time - lastKeyTime > CONTEXT_TIMEOUT) reset() // cursor or text field may have changed
+        val learner = wordLearner ?: return
+        val keyboard = detector.keyboard ?: return
+        if (time - lastKeyTime > CONTEXT_TIMEOUT) reset() // cursor may have changed
         lastKeyTime = time
-        val previous = lastTap
-        lastTap = null
+        val wasLetterBefore = wasLetter
+        val letter = letterOf(key)
+        wasLetter = letter != 0
         if (key.code == KeyCode.DELETE) {
             if (isRepeat) {
                 reset()
+                learner.discard()
                 return
             }
             model.removeFromHistory()
-            deletedTap = previous // only if it was typed immediately before
-            if (previous != null) mistakeRate += (1 - mistakeRate) * STYLE_LEARNING_RATE
+            learner.onDelete()
+            if (wasLetterBefore) mistakeRate += (1 - mistakeRate) * STYLE_LEARNING_RATE
             return
         }
-        // the previous letter was not deleted, so it was intended
-        if (previous != null) learn(model, previous, previous.letter, 1f, detector)
-
-        val letter = letterOf(key)
+        if (key.code == KeyCode.SHIFT) return // does not type anything
+        if (wasLetterBefore) mistakeRate -= mistakeRate * STYLE_LEARNING_RATE
         model.addToHistory(letter)
         if (letter == 0) {
             isContextKnown = true
-            deletedTap = null
+            learner.onOther()
             return
         }
         if (duration in 20..300) tapDuration += (duration - tapDuration) * STYLE_LEARNING_RATE
-        deletedTap?.let {
-            // a letter was replaced by one nearby: now we know what the previous tap was supposed to be
-            if (letter != it.letter && time - it.time < CONTEXT_TIMEOUT) {
-                learn(model, it, letter, 2f, detector)
-                if (it.letter != it.hitLetter) model.onDecisionRejected()
-            }
-        }
-        deletedTap = null
-        lastTap = Tap(letter, x, y, detector.detectHitKey(x, y)?.let { letterOf(it) } ?: 0, time)
+        val hit = detector.detectHitKey(x, y)?.let { letterOf(it) } ?: 0
+        val touchX = detector.getTouchX(x)
+        val tap = WordLearner.Tap(letter, if (hit == 0) letter else hit, touchX.toFloat(), detector.getTouchY(y).toFloat(),
+            getLayout(detector), getZone(touchX, detector), getGeometry(keyboard))
+        onLearned(learner.onLetter(tap))
     }
 
-    private fun learn(model: TypingModel, tap: Tap, letter: Int, amount: Float, detector: KeyDetector) {
-        val key = detector.keyboard?.sortedKeys?.firstOrNull { letterOf(it) == letter } ?: return
-        val touchX = detector.getTouchX(tap.x)
-        val x = (touchX - key.x - key.width / 2f) / key.width.coerceAtLeast(1)
-        val y = (detector.getTouchY(tap.y) - key.y - key.height / 2f) / key.height.coerceAtLeast(1)
-        if (abs(x) > 2 || abs(y) > 2) return // keyboard has changed, or it was no typo
-        model.learn(letter, x, y, getLayout(detector), getZone(touchX, detector), amount)
-        if (letter == tap.letter) {
-            mistakeRate -= mistakeRate * STYLE_LEARNING_RATE
-            if (tap.letter != tap.hitLetter) model.onDecisionAccepted()
-        }
-        if (++unsaved >= SAVE_INTERVAL) save(model)
+    private fun onLearned(learned: Boolean) {
+        if (learned && ++unsaved >= SAVE_INTERVAL) model?.let { save(it) }
     }
 }

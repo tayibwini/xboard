@@ -354,6 +354,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         // Even if the key is disabled, it should respond if it is in the altCodeWhileTyping state.
         if (key.isEnabled() || altersCode) {
             sTypingTimeRecorder.onCodeInput(code, eventTime);
+            CoreTypingLearning.onAnyKey(code, eventTime);
             sLastInputCode = code;
             sLastInputTime = eventTime;
             if (usesTypingLearning()) {

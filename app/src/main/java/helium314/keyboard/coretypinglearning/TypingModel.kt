@@ -2,6 +2,8 @@
 package helium314.keyboard.coretypinglearning
 
 import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.max
 
 /**
@@ -14,7 +16,7 @@ import kotlin.math.max
  * All positions are relative to key size. [letterCosts] contains -32 * ln(probability) for a letter depending on the
  * two previous letters (index 0 is start of word), see tools/letter_costs.py.
  */
-class TypingModel(private val letterCosts: ByteArray?) {
+class TypingModel(private val letterCosts: ByteArray?, private val personalLetters: PersonalLetters? = null) {
     class Candidate(val letter: Int, val centerX: Float, val centerY: Float, val width: Float, val height: Float)
 
     /** average offset from key center, [weight] is the number of taps it is based on (limited, so it keeps adapting) */
@@ -26,7 +28,7 @@ class TypingModel(private val letterCosts: ByteArray?) {
         }
     }
 
-    // 2 layouts (normal and wide), 3 parts of the keyboard resp. 26 letters each
+    // layouts: normal, wide, one-handed left, one-handed right, floating. 3 parts of the keyboard resp. 26 letters each
     val zones = Array(LAYOUTS * ZONES) { Offset() }
     val keys = Array(LAYOUTS * LETTERS) { Offset() }
 
@@ -57,7 +59,12 @@ class TypingModel(private val letterCosts: ByteArray?) {
         if (letterCosts == null) return 0f
         val last = previous(1)
         val beforeLast = if (last == 0) 0 else previous(2)
-        return (letterCosts[(beforeLast * 27 + last) * LETTERS + letter - 1].toInt() and 0xff) / 32f
+        val context = beforeLast * 27 + last
+        val general = letterCosts[context * LETTERS + letter - 1].toInt() and 0xff
+        val total = personalLetters?.total(context) ?: 0
+        if (total == 0) return general / 32f
+        val personal = personalLetters!!.count(context, letter)
+        return -ln((personal + PERSONAL_PRIOR * PROBABILITIES[general]) / (total + PERSONAL_PRIOR))
     }
 
     private fun offsetX(letter: Int, layout: Int, zone: Int) = combine(letter, layout, zone) { it.x }
@@ -98,15 +105,16 @@ class TypingModel(private val letterCosts: ByteArray?) {
         return best
     }
 
-    /** [amount] is larger than 1 if it's certain that the letter was intended */
-    fun learn(letter: Int, x: Float, y: Float, layout: Int, zone: Int, amount: Float = 1f) {
-        if (abs(x) > MAX_LEARN_DISTANCE || abs(y) > MAX_LEARN_DISTANCE) return
+    /** [x] and [y] are relative to the key, returns false if this is too far away. [amount] is larger than 1 if it's certain that the letter was intended */
+    fun learn(letter: Int, x: Float, y: Float, layout: Int, zone: Int, amount: Float = 1f): Boolean {
+        if (abs(x) > MAX_LEARN_DISTANCE || abs(y) > MAX_LEARN_DISTANCE) return false
         val dx = x - offsetX(letter, layout, zone)
         val dy = y - offsetY(letter, layout, zone)
         varianceX = (varianceX + (dx * dx - varianceX) * 0.005f).coerceIn(0.03f, 0.12f)
         varianceY = (varianceY + (dy * dy - varianceY) * 0.005f).coerceIn(0.02f, 0.10f)
         zones[layout * ZONES + zone].add(x, y, amount, 150f)
         keys[layout * LETTERS + letter - 1].add(x, y, amount, 60f)
+        return true
     }
 
     fun onDecisionAccepted() { trust += (1f - trust) * 0.03f }
@@ -114,11 +122,14 @@ class TypingModel(private val letterCosts: ByteArray?) {
     fun onDecisionRejected() { trust = max(MIN_TRUST, trust * 0.85f) }
 
     companion object {
-        const val LAYOUTS = 2
+        const val LAYOUTS = 5
         const val ZONES = 3
         const val LETTERS = 26
         const val DEFAULT_VARIANCE_X = 0.07f
         const val DEFAULT_VARIANCE_Y = 0.05f
+        private val PROBABILITIES = FloatArray(256) { exp(-it / 32f) }
+        /** how many letters the user has to type until personal letters count as much as general ones */
+        private const val PERSONAL_PRIOR = 8f
         private const val MIN_TRUST = 0.3f
         private const val MAX_OFFSET = 0.3f
         private const val MAX_DISTANCE = 1.1f
@@ -126,8 +137,8 @@ class TypingModel(private val letterCosts: ByteArray?) {
         /** key area where previous letters and learned offsets are ignored, distance from center */
         private const val CENTER_X = 0.25f
         private const val CENTER_Y = 0.25f
-        private const val CONTEXT_WEIGHT = 0.7f
+        private const val CONTEXT_WEIGHT = 0.9f
         /** in doubt prefer the key that was hit */
-        private const val HIT_BONUS = 0.5f
+        private const val HIT_BONUS = 1f
     }
 }
