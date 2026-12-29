@@ -62,6 +62,8 @@ public class KeyboardView extends View {
     private final Drawable mFunctionalKeyBackground;
     private final Drawable mActionKeyBackground;
     private final Drawable mSpacebarBackground;
+    /** space above and below the visible part of the space bar, in pixels */
+    private final int mSpacebarInset;
     private final float mSpacebarIconWidthRatio;
     private final Rect mKeyBackgroundPadding = new Rect();
     private static final float KET_TEXT_SHADOW_RADIUS_DISABLED = -1.0f;
@@ -119,6 +121,7 @@ public class KeyboardView extends View {
         mKeyBackground.getPadding(mKeyBackgroundPadding);
         mFunctionalKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.FUNCTIONAL_KEY_BACKGROUND);
         mSpacebarBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.SPACE_BAR_BACKGROUND);
+        mSpacebarInset = Math.round(Settings.getValues().mSpaceBarGap * getResources().getDisplayMetrics().density);
         if (this instanceof PopupKeysKeyboardView)
             mActionKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND);
         else
@@ -364,9 +367,11 @@ public class KeyboardView extends View {
             bgY = (keyHeight - bgHeight) / 2;
         } else {
             final Rect padding = mKeyBackgroundPadding;
+            // at least a third of the key should be visible
+            final int inset = background == mSpacebarBackground ? Math.min(mSpacebarInset, keyHeight / 3) : 0;
             bgWidth = keyWidth + padding.left + padding.right;
-            bgHeight = keyHeight + padding.top + padding.bottom;
-            bgY = -padding.top;
+            bgHeight = keyHeight + padding.top + padding.bottom - 2 * inset;
+            bgY = inset - padding.top;
             bgX = -padding.left;
         }
         background.setBounds(0, 0, bgWidth, bgHeight);
