@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">Xuất số liệu thống kê</string>
+    <string name="xboard_statistics_summary">Số liệu để kiểm tra bàn phím thích ứng với bạn tốt đến đâu</string>
+    <string name="xboard_statistics_record">Ghi số liệu thống kê</string>
+    <string name="xboard_statistics_record_summary">Chỉ gồm con số và các chữ cái hay bị nhầm, không bao giờ ghi văn bản bạn gõ. Không tính mật khẩu và chế độ ẩn danh. Dừng sau 7 ngày.</string>
+    <string name="xboard_statistics_share">Chia sẻ</string>
+    <string name="xboard_statistics_share_summary">Gửi văn bản bên dưới đến ứng dụng bạn chọn</string>
+    <string name="xboard_statistics_delete">Xóa số liệu thống kê</string>
+    <string name="xboard_statistics_delete_message">Dừng ghi và xóa tất cả số liệu?</string>
+    <string name="xboard_statistics_restart_message">Bắt đầu lại? Số liệu trước đó sẽ bị xóa.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">تصدير الإحصاءات</string>
+    <string name="xboard_statistics_summary">أرقام لمعرفة مدى تكيّف لوحة المفاتيح معك</string>
+    <string name="xboard_statistics_record">تسجيل الإحصاءات</string>
+    <string name="xboard_statistics_record_summary">أرقام فقط والحروف التي يتم الخلط بينها، وليس النص الذي تكتبه أبدًا. لا تُحتسب كلمات المرور ووضع التصفح المتخفي. يتوقف بعد 7 أيام.</string>
+    <string name="xboard_statistics_share">مشاركة</string>
+    <string name="xboard_statistics_share_summary">يرسل النص أدناه إلى تطبيق تختاره</string>
+    <string name="xboard_statistics_delete">حذف الإحصاءات</string>
+    <string name="xboard_statistics_delete_message">هل تريد إيقاف التسجيل وحذف كل الأرقام؟</string>
+    <string name="xboard_statistics_restart_message">هل تريد البدء من جديد؟ سيتم حذف الأرقام السابقة.</string>
+</resources>

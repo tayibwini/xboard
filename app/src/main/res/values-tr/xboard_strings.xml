@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">İstatistikleri dışa aktar</string>
+    <string name="xboard_statistics_summary">Klavyenin size ne kadar iyi uyum sağladığını gösteren sayılar</string>
+    <string name="xboard_statistics_record">İstatistikleri kaydet</string>
+    <string name="xboard_statistics_record_summary">Yalnızca sayılar ve karıştırılan harfler, yazdığınız metin asla kaydedilmez. Parolalar ve gizli mod sayılmaz. 7 gün sonra durur.</string>
+    <string name="xboard_statistics_share">Paylaş</string>
+    <string name="xboard_statistics_share_summary">Aşağıdaki metni seçtiğiniz uygulamaya gönderir</string>
+    <string name="xboard_statistics_delete">İstatistikleri sil</string>
+    <string name="xboard_statistics_delete_message">Kayıt durdurulup tüm sayılar silinsin mi?</string>
+    <string name="xboard_statistics_restart_message">Yeniden başlatılsın mı? Önceki sayılar silinecek.</string>
+</resources>

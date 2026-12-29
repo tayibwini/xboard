@@ -41,7 +41,7 @@ Dipanggil dari `PointerTracker.java` (sentuhan), `InputLogic.java` (kata selesai
 
 1.2.8
 
-- Statistik mengetik (Lanjutan > Statistik mengetik), untuk memeriksa mesin dengan data dari HP asli. Mati secara bawaan, berhenti setelah 7 hari, dan bisa dihapus. Isinya jumlah dan pasangan huruf yang tertukar, bukan kata atau urutan huruf. Password dan mode incognito tidak dihitung. Hanya keluar dari HP kalau dibagikan sendiri
+- Statistik mengetik (Lanjutan > Ekspor Statistik), untuk memeriksa mesin dengan data dari HP asli. Mati secara bawaan, berhenti setelah 7 hari, dan bisa dihapus. Isinya jumlah dan pasangan huruf yang tertukar, bukan kata atau urutan huruf. Password dan mode incognito tidak dihitung. Hanya keluar dari HP kalau dibagikan sendiri
 - "Tombol yang kena salah" dibandingkan "Masih salah setelah mesin" menunjukkan pengaruh mesin. Hanya kesalahan yang diperbaiki pengguna atau koreksi otomatis yang bisa dihitung, jadi angka sebenarnya lebih tinggi
 
 ## Hasil simulasi 1.2.1 ke 1.2.2

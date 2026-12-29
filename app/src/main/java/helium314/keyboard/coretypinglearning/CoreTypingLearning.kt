@@ -408,16 +408,17 @@ object CoreTypingLearning {
     }
 
     /** state of the engine for [TypingStatistics], only averages */
-    fun describe(): String? {
+    fun describe(isIndonesian: Boolean): String? {
         val model = getModel() ?: return null
         fun Float.format() = String.format(Locale.ROOT, "%.2f", this)
+        fun text(english: String, indonesian: String) = if (isIndonesian) indonesian else english
         return listOf(
-            "Lama ketukan: ${tapDuration.toInt()} ms",
-            "Tingkat hapus: ${mistakeRate.format()}",
-            "Kepercayaan: ${model.trust.format()}",
-            "Sebaran: ${model.varianceX.format()} x ${model.varianceY.format()}",
-            "Pelindung: " + guards.values.joinToString(" ") { it.margin.format() },
-            "Geser per zona: " + model.zones.filter { it.weight > 0f }.joinToString(" ") { "${it.x.format()}/${it.y.format()}" },
+            text("Tap duration", "Lama ketukan") + ": ${tapDuration.toInt()} ms",
+            text("Delete rate", "Tingkat hapus") + ": ${mistakeRate.format()}",
+            text("Trust", "Kepercayaan") + ": ${model.trust.format()}",
+            text("Variance", "Sebaran") + ": ${model.varianceX.format()} x ${model.varianceY.format()}",
+            text("Guards", "Pelindung") + ": " + guards.values.joinToString(" ") { it.margin.format() },
+            text("Offset per zone", "Geser per zona") + ": " + model.zones.filter { it.weight > 0f }.joinToString(" ") { "${it.x.format()}/${it.y.format()}" },
         ).joinToString("\n")
     }
 

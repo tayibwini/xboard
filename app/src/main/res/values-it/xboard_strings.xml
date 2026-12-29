@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">Esporta statistiche</string>
+    <string name="xboard_statistics_summary">Numeri per verificare quanto bene la tastiera si adatta a te</string>
+    <string name="xboard_statistics_record">Registra statistiche</string>
+    <string name="xboard_statistics_record_summary">Solo numeri e quali lettere vengono scambiate, mai il testo digitato. Password e modalità in incognito non vengono contate. Si ferma dopo 7 giorni.</string>
+    <string name="xboard_statistics_share">Condividi</string>
+    <string name="xboard_statistics_share_summary">Invia il testo qui sotto all’app che scegli</string>
+    <string name="xboard_statistics_delete">Elimina statistiche</string>
+    <string name="xboard_statistics_delete_message">Interrompere la registrazione ed eliminare tutti i numeri?</string>
+    <string name="xboard_statistics_restart_message">Ricominciare? I numeri precedenti verranno eliminati.</string>
+</resources>

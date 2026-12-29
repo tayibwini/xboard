@@ -40,7 +40,7 @@
     <string name="xboard_remove_suggestion">Remove “%s” from suggestions?</string>
     <string name="xboard_suggestion_removed">“%s” removed</string>
     <string name="xboard_undo">Undo</string>
-    <string name="xboard_statistics">Typing statistics</string>
+    <string name="xboard_statistics">Export Statistics</string>
     <string name="xboard_statistics_summary">Numbers for checking how well the keyboard adapts to you</string>
     <string name="xboard_statistics_record">Record statistics</string>
     <string name="xboard_statistics_record_summary">Only numbers and which letters get mixed up, never the text you type. Passwords and incognito mode are not counted. Stops after 7 days.</string>

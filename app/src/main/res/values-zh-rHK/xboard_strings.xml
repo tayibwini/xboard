@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">匯出統計資料</string>
+    <string name="xboard_statistics_summary">用於檢查鍵盤適應程度的數據</string>
+    <string name="xboard_statistics_record">記錄統計資料</string>
+    <string name="xboard_statistics_record_summary">僅記錄數字和容易混淆的字母，絕不記錄您輸入的文字。不統計密碼和無痕模式。7 天後停止。</string>
+    <string name="xboard_statistics_share">分享</string>
+    <string name="xboard_statistics_share_summary">將下方文字傳送到您選擇的應用程式</string>
+    <string name="xboard_statistics_delete">刪除統計資料</string>
+    <string name="xboard_statistics_delete_message">停止記錄並刪除所有數據？</string>
+    <string name="xboard_statistics_restart_message">重新開始？先前的數據將被刪除。</string>
+</resources>

@@ -4,6 +4,7 @@ package helium314.keyboard.coretypinglearning
 import android.content.Context
 import androidx.core.content.edit
 import helium314.keyboard.compat.isUserLocked
+import helium314.keyboard.compat.locale
 import helium314.keyboard.coretypinglearning.TypingStats.Count
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.settings.Settings
@@ -119,6 +120,8 @@ object TypingStatistics {
 
     fun getReport(context: Context): String {
         if (!load(context)) return ""
-        return stats.report(BuildConfig.VERSION_NAME, (if (isRunning(context)) getDay() else stats.lastDay) + 1, CoreTypingLearning.describe())
+        // language code is "in" before Java 17
+        val isIndonesian = context.resources.configuration.locale().language.let { it == "in" || it == "id" }
+        return stats.report(BuildConfig.VERSION_NAME, (if (isRunning(context)) getDay() else stats.lastDay) + 1, CoreTypingLearning.describe(isIndonesian), isIndonesian)
     }
 }

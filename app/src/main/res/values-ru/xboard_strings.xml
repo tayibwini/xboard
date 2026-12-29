@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">Экспорт статистики</string>
+    <string name="xboard_statistics_summary">Цифры, показывающие, насколько хорошо клавиатура подстраивается под вас</string>
+    <string name="xboard_statistics_record">Записывать статистику</string>
+    <string name="xboard_statistics_record_summary">Только цифры и какие буквы путаются, но не набранный текст. Пароли и режим инкогнито не учитываются. Останавливается через 7 дней.</string>
+    <string name="xboard_statistics_share">Поделиться</string>
+    <string name="xboard_statistics_share_summary">Отправляет текст ниже в выбранное приложение</string>
+    <string name="xboard_statistics_delete">Удалить статистику</string>
+    <string name="xboard_statistics_delete_message">Остановить запись и удалить все цифры?</string>
+    <string name="xboard_statistics_restart_message">Начать заново? Предыдущие цифры будут удалены.</string>
+</resources>

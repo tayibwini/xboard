@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">Eksport Statistik</string>
+    <string name="xboard_statistics_summary">Angka untuk menyemak sejauh mana papan kekunci menyesuaikan diri dengan anda</string>
+    <string name="xboard_statistics_record">Rakam statistik</string>
+    <string name="xboard_statistics_record_summary">Hanya angka dan huruf yang sering tertukar, bukan teks yang anda taip. Kata laluan dan mod inkognito tidak dikira. Berhenti selepas 7 hari.</string>
+    <string name="xboard_statistics_share">Kongsi</string>
+    <string name="xboard_statistics_share_summary">Menghantar teks di bawah ke aplikasi pilihan anda</string>
+    <string name="xboard_statistics_delete">Padam statistik</string>
+    <string name="xboard_statistics_delete_message">Berhenti merakam dan padam semua angka?</string>
+    <string name="xboard_statistics_restart_message">Mulakan semula? Angka sebelumnya akan dipadamkan.</string>
+</resources>

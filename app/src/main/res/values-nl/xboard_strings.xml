@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">Statistieken exporteren</string>
+    <string name="xboard_statistics_summary">Cijfers om te controleren hoe goed het toetsenbord zich aan je aanpast</string>
+    <string name="xboard_statistics_record">Statistieken bijhouden</string>
+    <string name="xboard_statistics_record_summary">Alleen cijfers en welke letters worden verwisseld, nooit de tekst die je typt. Wachtwoorden en de incognitomodus tellen niet mee. Stopt na 7 dagen.</string>
+    <string name="xboard_statistics_share">Delen</string>
+    <string name="xboard_statistics_share_summary">Stuurt de tekst hieronder naar een app die je kiest</string>
+    <string name="xboard_statistics_delete">Statistieken verwijderen</string>
+    <string name="xboard_statistics_delete_message">Stoppen met bijhouden en alle cijfers verwijderen?</string>
+    <string name="xboard_statistics_restart_message">Opnieuw beginnen? De vorige cijfers worden verwijderd.</string>
+</resources>

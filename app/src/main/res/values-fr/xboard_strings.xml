@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">Exporter les statistiques</string>
+    <string name="xboard_statistics_summary">Des chiffres pour vérifier si le clavier s’adapte bien à vous</string>
+    <string name="xboard_statistics_record">Enregistrer les statistiques</string>
+    <string name="xboard_statistics_record_summary">Uniquement des chiffres et les lettres confondues, jamais le texte saisi. Les mots de passe et le mode incognito ne sont pas comptés. S’arrête après 7 jours.</string>
+    <string name="xboard_statistics_share">Partager</string>
+    <string name="xboard_statistics_share_summary">Envoie le texte ci-dessous à l’application de votre choix</string>
+    <string name="xboard_statistics_delete">Supprimer les statistiques</string>
+    <string name="xboard_statistics_delete_message">Arrêter l’enregistrement et supprimer tous les chiffres ?</string>
+    <string name="xboard_statistics_restart_message">Recommencer ? Les chiffres précédents seront supprimés.</string>
+</resources>

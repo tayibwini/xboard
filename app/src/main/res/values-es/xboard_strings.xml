@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">Exportar estadísticas</string>
+    <string name="xboard_statistics_summary">Cifras para comprobar lo bien que el teclado se adapta a ti</string>
+    <string name="xboard_statistics_record">Registrar estadísticas</string>
+    <string name="xboard_statistics_record_summary">Solo cifras y qué letras se confunden, nunca el texto que escribes. No se cuentan las contraseñas ni el modo incógnito. Se detiene después de 7 días.</string>
+    <string name="xboard_statistics_share">Compartir</string>
+    <string name="xboard_statistics_share_summary">Envía el texto de abajo a la aplicación que elijas</string>
+    <string name="xboard_statistics_delete">Eliminar estadísticas</string>
+    <string name="xboard_statistics_delete_message">¿Detener el registro y eliminar todas las cifras?</string>
+    <string name="xboard_statistics_restart_message">¿Empezar de nuevo? Se eliminarán las cifras anteriores.</string>
+</resources>

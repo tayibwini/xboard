@@ -100,44 +100,45 @@ class TypingStats {
         }
     }
 
-    /** text for reading and sharing, [engine] describes the current state of the engine */
-    fun report(version: String, days: Int, engine: String?): String {
+    /** text for reading and sharing, [engine] describes the current state of the engine. Indonesian or English */
+    fun report(version: String, days: Int, engine: String?, isIndonesian: Boolean): String {
         fun percent(part: Int, all: Int) =
-            if (all == 0) "-" else String.format(Locale.forLanguageTag("id"), "%.1f%%", 100f * part / all)
+            if (all == 0) "-" else String.format(if (isIndonesian) Locale.forLanguageTag("id") else Locale.ROOT, "%.1f%%", 100f * part / all)
         fun line(name: String, count: Count, all: Count) = "$name: ${get(count)} (${percent(get(count), get(all))})"
+        fun text(english: String, indonesian: String) = if (isIndonesian) indonesian else english
         return buildList {
-            add("Statistik mengetik Xboard $version")
-            add("Hari ke-${days.coerceIn(1, DAYS)} dari $DAYS")
+            add(text("Xboard typing statistics $version", "Statistik mengetik Xboard $version"))
+            add(text("Day ${days.coerceIn(1, DAYS)} of $DAYS", "Hari ke-${days.coerceIn(1, DAYS)} dari $DAYS"))
             add("")
-            add("KETIKAN")
-            add("Huruf: ${get(Count.LETTERS)}")
-            add("Kata: ${get(Count.WORDS)}")
-            add(line("Hapus setelah huruf", Count.QUICK_DELETES, Count.LETTERS))
-            add("Semua hapus: ${get(Count.DELETES)}")
-            add("Hapus saat ditahan: ${get(Count.HELD_DELETES)}")
+            add(text("TYPING", "KETIKAN"))
+            add(text("Letters: ${get(Count.LETTERS)}", "Huruf: ${get(Count.LETTERS)}"))
+            add(text("Words: ${get(Count.WORDS)}", "Kata: ${get(Count.WORDS)}"))
+            add(line(text("Delete after a letter", "Hapus setelah huruf"), Count.QUICK_DELETES, Count.LETTERS))
+            add(text("All deletes: ${get(Count.DELETES)}", "Semua hapus: ${get(Count.DELETES)}"))
+            add(text("Deletes while holding: ${get(Count.HELD_DELETES)}", "Hapus saat ditahan: ${get(Count.HELD_DELETES)}"))
             add("")
-            add("KATA")
-            add(line("Dikoreksi otomatis", Count.AUTO_CORRECTED, Count.WORDS))
-            add(line("Koreksi dibatalkan", Count.REVERTED, Count.AUTO_CORRECTED))
-            add(line("Saran sebagai perbaikan", Count.PICKED, Count.WORDS))
-            add(line("Saran sebagai lanjutan", Count.COMPLETED, Count.WORDS))
+            add(text("WORDS", "KATA"))
+            add(line(text("Autocorrected", "Dikoreksi otomatis"), Count.AUTO_CORRECTED, Count.WORDS))
+            add(line(text("Corrections undone", "Koreksi dibatalkan"), Count.REVERTED, Count.AUTO_CORRECTED))
+            add(line(text("Suggestions as correction", "Saran sebagai perbaikan"), Count.PICKED, Count.WORDS))
+            add(line(text("Suggestions as completion", "Saran sebagai lanjutan"), Count.COMPLETED, Count.WORDS))
             add("")
-            add("KETEPATAN HURUF (hanya salah yang diperbaiki)")
-            add("Huruf diperiksa: ${get(Count.CHECKED)}")
-            add(line("Tombol yang kena salah", Count.WRONG_KEY, Count.CHECKED))
-            add(line("Masih salah setelah mesin", Count.WRONG_LETTER, Count.CHECKED))
-            add(line("Salah saat mengetik cepat", Count.FAST_WRONG, Count.FAST_CHECKED))
-            add(line("Diubah mesin", Count.CHANGED, Count.CHECKED))
-            add(line("Diubah dan tepat", Count.CHANGED_RIGHT, Count.CHANGED))
-            add(line("Diubah tapi keliru", Count.CHANGED_WRONG, Count.CHANGED))
+            add(text("LETTER ACCURACY (only mistakes that were corrected)", "KETEPATAN HURUF (hanya salah yang diperbaiki)"))
+            add(text("Letters checked: ${get(Count.CHECKED)}", "Huruf diperiksa: ${get(Count.CHECKED)}"))
+            add(line(text("Wrong key hit", "Tombol yang kena salah"), Count.WRONG_KEY, Count.CHECKED))
+            add(line(text("Still wrong after the engine", "Masih salah setelah mesin"), Count.WRONG_LETTER, Count.CHECKED))
+            add(line(text("Wrong while typing fast", "Salah saat mengetik cepat"), Count.FAST_WRONG, Count.FAST_CHECKED))
+            add(line(text("Changed by the engine", "Diubah mesin"), Count.CHANGED, Count.CHECKED))
+            add(line(text("Changed correctly", "Diubah dan tepat"), Count.CHANGED_RIGHT, Count.CHANGED))
+            add(line(text("Changed by mistake", "Diubah tapi keliru"), Count.CHANGED_WRONG, Count.CHANGED))
             add("")
-            add("SALAH PENCET")
-            add("Tombol fungsi dicegah: ${get(Count.GUARDED)}")
-            add(line("Dicegah tapi keliru", Count.GUARDED_WRONG, Count.GUARDED))
-            add("Tombol fungsi langsung dibatalkan: ${get(Count.GUARD_MISSED)}")
-            add("Sentuhan ganda diabaikan: ${get(Count.BOUNCES)}")
+            add(text("ACCIDENTAL TOUCHES", "SALAH PENCET"))
+            add(text("Function keys prevented: ${get(Count.GUARDED)}", "Tombol fungsi dicegah: ${get(Count.GUARDED)}"))
+            add(line(text("Prevented by mistake", "Dicegah tapi keliru"), Count.GUARDED_WRONG, Count.GUARDED))
+            add(text("Function keys undone immediately: ${get(Count.GUARD_MISSED)}", "Tombol fungsi langsung dibatalkan: ${get(Count.GUARD_MISSED)}"))
+            add(text("Double touches ignored: ${get(Count.BOUNCES)}", "Sentuhan ganda diabaikan: ${get(Count.BOUNCES)}"))
             add("")
-            add("JEDA ANTARHURUF (ms)")
+            add(text("TIME BETWEEN LETTERS (ms)", "JEDA ANTARHURUF (ms)"))
             val speeds = listOf("<100" to Count.BELOW_100, "100-149" to Count.BELOW_150, "150-199" to Count.BELOW_200,
                 "200-299" to Count.BELOW_300, "300-449" to Count.BELOW_450, "450+" to Count.SLOWER)
             val all = speeds.sumOf { get(it.second) }
@@ -146,11 +147,11 @@ class TypingStats {
             val pairs = confusions.indices.filter { confusions[it] > 1 }.sortedByDescending { confusions[it] }.take(MAX_PAIRS)
             if (pairs.isNotEmpty()) {
                 add("")
-                add("SERING TERTUKAR (maksud > terketik)")
+                add(text("OFTEN MIXED UP (intended > typed)", "SERING TERTUKAR (maksud > terketik)"))
                 pairs.forEach { add("${'a' + it / 27 - 1} > ${'a' + it % 27 - 1}: ${confusions[it]}") }
             }
             add("")
-            add("PER HARI (huruf, hapus setelah huruf, salah setelah mesin)")
+            add(text("PER DAY (letters, delete after a letter, wrong after the engine)", "PER HARI (huruf, hapus setelah huruf, salah setelah mesin)"))
             counts.forEachIndexed { i, day ->
                 val letters = day[Count.LETTERS.ordinal]
                 if (letters > 0) add("${i + 1}: $letters, ${percent(day[Count.QUICK_DELETES.ordinal], letters)}, "
@@ -158,7 +159,7 @@ class TypingStats {
             }
             if (engine != null) {
                 add("")
-                add("KEADAAN MESIN")
+                add(text("STATE OF THE ENGINE", "KEADAAN MESIN"))
                 add(engine)
             }
         }.joinToString("\n")

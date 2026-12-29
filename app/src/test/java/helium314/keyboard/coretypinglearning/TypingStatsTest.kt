@@ -26,7 +26,7 @@ class TypingStatsTest {
         assertEquals(2, new.get(Count.CHANGED))
         assertEquals(1, new.get(Count.CHANGED_RIGHT))
         assertEquals(1, new.get(Count.CHANGED_WRONG))
-        assertTrue(new.report("1", 1, null).contains("a > s: 2"))
+        assertTrue(new.report("1", 1, null, false).contains("a > s: 2"))
     }
 
     @Test fun ignoresBrokenData() {

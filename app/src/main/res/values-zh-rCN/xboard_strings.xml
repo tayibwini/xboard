@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">导出统计数据</string>
+    <string name="xboard_statistics_summary">用于检查键盘适应程度的数据</string>
+    <string name="xboard_statistics_record">记录统计数据</string>
+    <string name="xboard_statistics_record_summary">仅记录数字和容易混淆的字母，绝不记录您输入的文字。不统计密码和无痕模式。7 天后停止。</string>
+    <string name="xboard_statistics_share">分享</string>
+    <string name="xboard_statistics_share_summary">将下方文字发送到您选择的应用</string>
+    <string name="xboard_statistics_delete">删除统计数据</string>
+    <string name="xboard_statistics_delete_message">停止记录并删除所有数据？</string>
+    <string name="xboard_statistics_restart_message">重新开始？之前的数据将被删除。</string>
+</resources>

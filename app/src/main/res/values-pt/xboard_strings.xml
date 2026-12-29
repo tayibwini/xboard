@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">Exportar estatísticas</string>
+    <string name="xboard_statistics_summary">Números para verificar como o teclado se adapta a você</string>
+    <string name="xboard_statistics_record">Registrar estatísticas</string>
+    <string name="xboard_statistics_record_summary">Somente números e quais letras são trocadas, nunca o texto digitado. Senhas e modo anônimo não são contados. Para após 7 dias.</string>
+    <string name="xboard_statistics_share">Compartilhar</string>
+    <string name="xboard_statistics_share_summary">Envia o texto abaixo para o app que você escolher</string>
+    <string name="xboard_statistics_delete">Excluir estatísticas</string>
+    <string name="xboard_statistics_delete_message">Parar o registro e excluir todos os números?</string>
+    <string name="xboard_statistics_restart_message">Começar de novo? Os números anteriores serão excluídos.</string>
+</resources>

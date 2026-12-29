@@ -68,7 +68,7 @@
     <string name="xboard_remove_suggestion">Hapus saran “%s”?</string>
     <string name="xboard_suggestion_removed">“%s” dihapus</string>
     <string name="xboard_undo">Urungkan</string>
-    <string name="xboard_statistics">Statistik mengetik</string>
+    <string name="xboard_statistics">Ekspor Statistik</string>
     <string name="xboard_statistics_summary">Angka untuk memeriksa seberapa baik keyboard menyesuaikan diri denganmu</string>
     <string name="xboard_statistics_record">Rekam statistik</string>
     <string name="xboard_statistics_record_summary">Hanya angka dan huruf yang sering tertukar, bukan teks yang kamu ketik. Password dan mode incognito tidak dihitung. Berhenti setelah 7 hari.</string>

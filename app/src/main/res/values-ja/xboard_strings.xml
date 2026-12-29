@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">統計をエクスポート</string>
+    <string name="xboard_statistics_summary">キーボードがどれだけあなたに適応しているかを確認するための数値</string>
+    <string name="xboard_statistics_record">統計を記録</string>
+    <string name="xboard_statistics_record_summary">記録するのは数値と間違えやすい文字だけで、入力した文章は記録しません。パスワードとシークレットモードは対象外です。7日後に停止します。</string>
+    <string name="xboard_statistics_share">共有</string>
+    <string name="xboard_statistics_share_summary">下のテキストを選択したアプリに送信します</string>
+    <string name="xboard_statistics_delete">統計を削除</string>
+    <string name="xboard_statistics_delete_message">記録を停止してすべての数値を削除しますか？</string>
+    <string name="xboard_statistics_restart_message">最初からやり直しますか？以前の数値は削除されます。</string>
+</resources>

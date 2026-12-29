@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xboard_statistics">Statistiken exportieren</string>
+    <string name="xboard_statistics_summary">Zahlen, die zeigen, wie gut sich die Tastatur an dich anpasst</string>
+    <string name="xboard_statistics_record">Statistiken aufzeichnen</string>
+    <string name="xboard_statistics_record_summary">Nur Zahlen und welche Buchstaben verwechselt werden, nie der eingegebene Text. Passwörter und der Inkognito-Modus werden nicht gezählt. Endet nach 7 Tagen.</string>
+    <string name="xboard_statistics_share">Teilen</string>
+    <string name="xboard_statistics_share_summary">Sendet den Text unten an eine App deiner Wahl</string>
+    <string name="xboard_statistics_delete">Statistiken löschen</string>
+    <string name="xboard_statistics_delete_message">Aufzeichnung beenden und alle Zahlen löschen?</string>
+    <string name="xboard_statistics_restart_message">Neu beginnen? Die bisherigen Zahlen werden gelöscht.</string>
+</resources>
