@@ -752,13 +752,6 @@ private object AppUpgrade {
             val spaceBarPrefs = prefs.all.keys.filter { it == "space_bar_gap" || it.startsWith(Settings.PREF_BOTTOM_ROW_SCALE_PREFIX) }
             prefs.edit { spaceBarPrefs.forEach { remove(it) } }
         }
-        if (oldVersion <= 4323) {
-            // row heights are now based on physical size, old values for phones in portrait mode would not match
-            prefs.edit {
-                remove(createPrefKeyForBooleanSettings(Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX, 0, 2))
-                remove(Settings.PREF_BOTTOM_ROW_DISTANCE)
-            }
-        }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
