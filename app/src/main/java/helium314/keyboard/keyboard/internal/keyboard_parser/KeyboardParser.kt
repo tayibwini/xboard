@@ -80,31 +80,33 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (heightRescale != 1f) {
             keysInRows.forEach { row -> row.forEach { it.mHeight *= heightRescale } }
         }
-        if (params.mId.element.takesFunctionalKeys) rescaleBottomRow(keysInRows)
+        if (params.mId.element.takesFunctionalKeys) rescaleRows(keysInRows)
 
         return keysInRows
     }
 
     /**
-     *  Changes the height of the bottom row, and moves it closer to the row above. The keyboard height already contains
+     *  Changes the height of number row and bottom row, and moves the bottom row closer to the row above. The keyboard height already contains
      *  the difference (see [ResourceUtils.getBottomRowGrowth]), so the other rows look the same as without changes.
      */
-    private fun rescaleBottomRow(rows: ArrayList<ArrayList<KeyParams>>) {
+    private fun rescaleRows(rows: ArrayList<ArrayList<KeyParams>>) {
         if (rows.size < 2) return
         val sv = Settings.getValues()
         val bottomRow = rows.last()
         val hasSpace = bottomRow.any { it.mCode == Constants.CODE_SPACE }
         val scale = sv.mBottomRowScale
         val shift = if (hasSpace) sv.mBottomRowShift else 0f
-        val unit = rows.size / (rows.size - 1 + scale - shift)
-        rows.forEachIndexed { i, row ->
-            val height = when (i) {
+        val hasNumberRow = params.mId.element.isAlphaOrSymbol && params.mId.numberRowEnabled && rows.size > 4
+        val heights = List(rows.size) { i ->
+            when (i) {
                 rows.lastIndex -> scale
                 rows.lastIndex - 1 -> 1 - shift
+                0 -> if (hasNumberRow) ResourceUtils.getNumberRowScale(context.resources) else 1f
                 else -> 1f
             }
-            row.forEach { it.mHeight *= height * unit }
         }
+        val unit = rows.size / heights.sum()
+        rows.forEachIndexed { i, row -> row.forEach { it.mHeight *= heights[i] * unit } }
         if (shift > 0) rows[rows.lastIndex - 1].forEach {
             // the lower part belongs to the bottom row now, but the keys should not look different
             it.mVisibleHeight = 1 / (1 - shift)

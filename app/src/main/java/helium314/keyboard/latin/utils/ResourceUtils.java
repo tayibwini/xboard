@@ -90,15 +90,53 @@ public final class ResourceUtils {
         if (settingsValues.mIsFloatingKeyboard) {
             return settingsValues.mFloatingHeight;
         }
-        int defaultKeyboardHeight = getDefaultKeyboardHeight(res, settingsValues.mShowsNumberRow);
-        return (int)(defaultKeyboardHeight * settingsValues.mKeyboardHeightScale * getBottomRowGrowth(settingsValues));
+        final float defaultKeyboardHeight = usesPhysicalRowHeight(res)
+                ? getPhysicalKeyboardHeight(res, settingsValues)
+                : getDefaultKeyboardHeight(res, settingsValues.mShowsNumberRow);
+        return (int)(defaultKeyboardHeight * settingsValues.mKeyboardHeightScale * getBottomRowGrowth(res, settingsValues));
     }
 
     /** how much the keyboard height changes because of bottom row scale and distance, so the other rows keep their height */
-    public static float getBottomRowGrowth(SettingsValues settingsValues) {
+    public static float getBottomRowGrowth(Resources res, SettingsValues settingsValues) {
         if (settingsValues.mIsFloatingKeyboard) return 1f; // height is set by the user
-        final int rows = settingsValues.mShowsNumberRow ? 5 : 4;
+        final float rows = settingsValues.mShowsNumberRow ? 4 + getNumberRowScale(res) : 4;
         return (rows - 1 + settingsValues.mBottomRowScale - settingsValues.mBottomRowShift) / rows;
+    }
+
+    // Sizes for comfortable typing depend on the finger, not on the screen, so they are defined in millimeters.
+    /** distance from one row to the next one */
+    private static final float ROW_HEIGHT_MM = 8.6f;
+    /** all rows are slightly lower if there is a number row */
+    private static final float ROW_SCALE_WITH_NUMBER_ROW = 0.95f;
+    /** the number row is used less often, so it's lower than the others */
+    private static final float NUMBER_ROW_SCALE = 0.85f;
+    /** relative to the screen height */
+    private static final float MAX_ROW_HEIGHT = 0.1f;
+
+    /** phones in portrait mode, other layouts are limited by the screen size */
+    private static boolean usesPhysicalRowHeight(final Resources res) {
+        final Configuration conf = res.getConfiguration();
+        return conf.orientation != Configuration.ORIENTATION_LANDSCAPE && conf.smallestScreenWidthDp < 600;
+    }
+
+    /** height of the number row relative to the other rows */
+    public static float getNumberRowScale(final Resources res) {
+        return usesPhysicalRowHeight(res) ? NUMBER_ROW_SCALE : 1f;
+    }
+
+    private static float getPhysicalKeyboardHeight(final Resources res, final SettingsValues settingsValues) {
+        final DisplayMetrics dm = res.getDisplayMetrics();
+        // some devices report wrong values
+        final float dpi = dm.ydpi > dm.densityDpi * 0.7f && dm.ydpi < dm.densityDpi * 1.4f ? dm.ydpi : dm.densityDpi;
+        float rowHeight = ROW_HEIGHT_MM / 25.4f * dpi;
+        if (settingsValues.mShowsNumberRow) rowHeight *= ROW_SCALE_WITH_NUMBER_ROW;
+        rowHeight = Math.min(rowHeight, dm.heightPixels * MAX_ROW_HEIGHT);
+        final float rows = settingsValues.mShowsNumberRow ? 4 + NUMBER_ROW_SCALE : 4;
+        // paddings and gap are relative to the total height, see KeyboardParams
+        final float paddings = res.getFraction(R.fraction.config_keyboard_top_padding_holo, 1, 1)
+                + res.getFraction(R.fraction.config_keyboard_bottom_padding_holo, 1, 1) * settingsValues.mBottomPaddingScale
+                - res.getFraction(R.fraction.config_key_vertical_gap_holo, 1, 1) * settingsValues.mKeyGapScale;
+        return rows * rowHeight / Math.max(1 - paddings, 0.5f);
     }
 
     public static int getDefaultKeyboardHeight(final Resources res, final boolean showsNumberRow) {
