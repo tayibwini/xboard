@@ -80,20 +80,39 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (heightRescale != 1f) {
             keysInRows.forEach { row -> row.forEach { it.mHeight *= heightRescale } }
         }
-        // rescale the bottom row, the keyboard height already contains the difference so other rows don't change
-        if (params.mId.element.takesFunctionalKeys) {
-            val bottomRowScale = Settings.getValues().let { it.mBottomRowScale / ResourceUtils.getBottomRowGrowth(it) }
-            val otherRowScale = (keysInRows.size - bottomRowScale) / (keysInRows.size - 1)
-            keysInRows.forEachIndexed { i, row ->
-                row.forEach { it.mHeight *= if (i == keysInRows.lastIndex) bottomRowScale else otherRowScale }
-            }
-            // only the space bar should be higher, other keys in the bottom row look like the keys above
-            val bottomRow = keysInRows.last()
-            if (bottomRowScale > otherRowScale && bottomRow.any { it.mCode == Constants.CODE_SPACE })
-                bottomRow.forEach { if (it.mCode != Constants.CODE_SPACE) it.mVisibleHeight = otherRowScale / bottomRowScale }
-        }
+        if (params.mId.element.takesFunctionalKeys) rescaleBottomRow(keysInRows)
 
         return keysInRows
+    }
+
+    /**
+     *  Changes the height of the bottom row, and moves it closer to the row above. The keyboard height already contains
+     *  the difference (see [ResourceUtils.getBottomRowGrowth]), so the other rows look the same as without changes.
+     */
+    private fun rescaleBottomRow(rows: ArrayList<ArrayList<KeyParams>>) {
+        if (rows.size < 2) return
+        val sv = Settings.getValues()
+        val bottomRow = rows.last()
+        val hasSpace = bottomRow.any { it.mCode == Constants.CODE_SPACE }
+        val scale = sv.mBottomRowScale
+        val shift = if (hasSpace) sv.mBottomRowShift else 0f
+        val unit = rows.size / (rows.size - 1 + scale - shift)
+        rows.forEachIndexed { i, row ->
+            val height = when (i) {
+                rows.lastIndex -> scale
+                rows.lastIndex - 1 -> 1 - shift
+                else -> 1f
+            }
+            row.forEach { it.mHeight *= height * unit }
+        }
+        if (shift > 0) rows[rows.lastIndex - 1].forEach {
+            // the lower part belongs to the bottom row now, but the keys should not look different
+            it.mVisibleHeight = 1 / (1 - shift)
+            it.mAlignTop = true
+        }
+        // only the space bar should be higher, other keys in the bottom row look like the keys above
+        if (scale > 1 && hasSpace)
+            bottomRow.forEach { if (it.mCode != Constants.CODE_SPACE) it.mVisibleHeight = 1 / scale }
     }
 
     private fun createRows(baseKeys: MutableList<MutableList<KeyData>>): ArrayList<ArrayList<KeyParams>> {

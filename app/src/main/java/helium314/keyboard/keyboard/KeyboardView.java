@@ -62,6 +62,7 @@ public class KeyboardView extends View {
     private final Drawable mFunctionalKeyBackground;
     private final Drawable mActionKeyBackground;
     private final Drawable mSpacebarBackground;
+    private static final int SPACEBAR_INSET_DP = 5;
     /** space above and below the visible part of the space bar, in pixels */
     private final int mSpacebarInset;
     private final float mSpacebarIconWidthRatio;
@@ -121,7 +122,8 @@ public class KeyboardView extends View {
         mKeyBackground.getPadding(mKeyBackgroundPadding);
         mFunctionalKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.FUNCTIONAL_KEY_BACKGROUND);
         mSpacebarBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.SPACE_BAR_BACKGROUND);
-        mSpacebarInset = Math.round(Settings.getValues().mSpaceBarGap * getResources().getDisplayMetrics().density);
+        mSpacebarInset = Settings.getValues().mColors.getHasKeyBorders() ? 0
+                : Math.round(SPACEBAR_INSET_DP * getResources().getDisplayMetrics().density);
         if (this instanceof PopupKeysKeyboardView)
             mActionKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND);
         else

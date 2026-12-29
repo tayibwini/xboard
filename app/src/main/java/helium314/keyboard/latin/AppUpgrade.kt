@@ -747,6 +747,11 @@ private object AppUpgrade {
             prefs.edit { gestureDataPrefs.forEach { remove(it) } }
             File(context.filesDir, "gesture_data").deleteRecursively()
         }
+        if (oldVersion <= 4322) {
+            // space bar height and distance work differently now, old values would look wrong
+            val spaceBarPrefs = prefs.all.keys.filter { it == "space_bar_gap" || it.startsWith(Settings.PREF_BOTTOM_ROW_SCALE_PREFIX) }
+            prefs.edit { spaceBarPrefs.forEach { remove(it) } }
+        }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }

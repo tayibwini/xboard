@@ -61,8 +61,8 @@
     <string name="record_log_delete_message">Stop recording and delete the log?</string>
     <string name="record_log_restart_message">Start again? The previous log will be deleted.</string>
     <string name="record_log_no_notification">No notification without permission. You can stop recording here.</string>
-    <string name="space_bar_gap">Gap around space bar</string>
-    <string name="space_bar_gap_summary">Space above and below the space bar, smaller makes the space bar thicker</string>
+    <string name="bottom_row_distance">Distance to space bar row</string>
+    <string name="bottom_row_distance_summary">Between the lowest letters and the row with the space bar</string>
     <string name="clipboard_entry_pin">Pin</string>
     <string name="clipboard_entry_unpin">Unpin</string>
 </resources>

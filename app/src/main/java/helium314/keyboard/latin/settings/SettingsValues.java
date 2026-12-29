@@ -127,8 +127,8 @@ public class SettingsValues {
     public final boolean mCustomNavBarColor;
     public final float mKeyboardHeightScale;
     public final float mBottomRowScale;
-    /** space above and below the visible part of the space bar (dp), only used without key borders */
-    public final float mSpaceBarGap;
+    /** how much the bottom row is moved up, relative to the row height, always 0 with key borders because keys would overlap */
+    public final float mBottomRowShift;
     public final boolean mUrlDetectionEnabled;
     public final float mBottomPaddingScale;
     public final float mSidePaddingScale;
@@ -279,8 +279,8 @@ public class SettingsValues {
         mIncognitoModeEnabled = prefs.getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE) || mInputAttributes.mNoLearning
                 || mInputAttributes.mIsPasswordField;
         mBottomRowScale = Settings.readBottomRowScale(prefs, isLandscape, isFolded);
-        mSpaceBarGap = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) ? 0f
-                : prefs.getFloat(Settings.PREF_SPACE_BAR_GAP, Defaults.PREF_SPACE_BAR_GAP);
+        mBottomRowShift = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) ? 0f
+                : 0.35f * (1 - prefs.getInt(Settings.PREF_BOTTOM_ROW_DISTANCE, Defaults.PREF_BOTTOM_ROW_DISTANCE) / 100f);
         mSpaceSwipeHorizontal = Settings.readHorizontalSpaceSwipe(prefs);
         mSpaceSwipeVertical = Settings.readVerticalSpaceSwipe(prefs);
         mLanguageSwipeDistance = prefs.getInt(Settings.PREF_LANGUAGE_SWIPE_DISTANCE, Defaults.PREF_LANGUAGE_SWIPE_DISTANCE);

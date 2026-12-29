@@ -80,7 +80,7 @@ fun AppearanceScreen(
             )
             Settings.PREF_SPLIT_SPACER_SCALE_PREFIX else null,
         if (prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS))
-            Settings.PREF_KEY_GAP_SCALE_PREFIX else Settings.PREF_SPACE_BAR_GAP,
+            Settings.PREF_KEY_GAP_SCALE_PREFIX else Settings.PREF_BOTTOM_ROW_DISTANCE,
         Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
         Settings.PREF_BOTTOM_ROW_SCALE_PREFIX,
         Settings.PREF_BOTTOM_PADDING_SCALE_PREFIX,
@@ -285,14 +285,14 @@ fun createAppearanceSettings(context: Context) = listOf(
             description = { "${(100 * it).toInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
-    Setting(context, Settings.PREF_SPACE_BAR_GAP, R.string.space_bar_gap, R.string.space_bar_gap_summary) { setting ->
+    Setting(context, Settings.PREF_BOTTOM_ROW_DISTANCE, R.string.bottom_row_distance, R.string.bottom_row_distance_summary) { setting ->
         SliderPreference(
             name = setting.title,
             key = setting.key,
-            default = Defaults.PREF_SPACE_BAR_GAP,
-            range = 0f..15f,
-            stepSize = 1,
-            description = { "${it.toInt()} dp" }
+            default = Defaults.PREF_BOTTOM_ROW_DISTANCE,
+            range = 0f..100f,
+            stepSize = 5,
+            description = { "$it%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_BOTTOM_PADDING_SCALE_PREFIX, R.string.prefs_bottom_padding_scale) { setting ->

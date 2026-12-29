@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- space above and below is added in KeyboardView, because the user can change it -->
+<!-- space above and below is added in KeyboardView -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="@color/key_background_lxx_base" />
     <corners android:radius="5dp" />

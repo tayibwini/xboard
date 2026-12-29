@@ -89,8 +89,8 @@
     <string name="record_log_delete_message">Berhenti merekam dan hapus log?</string>
     <string name="record_log_restart_message">Mulai lagi? Log sebelumnya akan dihapus.</string>
     <string name="record_log_no_notification">Notifikasi tidak muncul karena tidak diizinkan. Kamu bisa menghentikan rekaman dari sini.</string>
-    <string name="space_bar_gap">Jarak atas bawah spasi</string>
-    <string name="space_bar_gap_summary">Ruang kosong di atas dan bawah tombol spasi, makin kecil makin tebal tombolnya</string>
+    <string name="bottom_row_distance">Jarak ke baris spasi</string>
+    <string name="bottom_row_distance_summary">Antara huruf paling bawah dan baris tombol spasi</string>
     <string name="clipboard_entry_pin">Sematkan</string>
     <string name="clipboard_entry_unpin">Lepas sematan</string>
 </resources>

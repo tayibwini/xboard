@@ -321,7 +321,8 @@ public class Key implements Comparable<Key> {
         // Horizontal gap is divided equally to both sides of the key.
         mX = Math.round(keyParams.xPos + horizontalGapFloat / 2);
         // the hit box below still uses the full height, so there are no gaps when touching
-        mY = Math.round(keyParams.yPos + keyParams.mAbsoluteHeight * (1 - keyParams.mVisibleHeight) / 2);
+        mY = keyParams.mAlignTop ? Math.round(keyParams.yPos)
+                : Math.round(keyParams.yPos + keyParams.mAbsoluteHeight * (1 - keyParams.mVisibleHeight) / 2);
         mHitBox.set(Math.round(keyParams.xPos), Math.round(keyParams.yPos), Math.round(keyParams.xPos + keyParams.mAbsoluteWidth) + 1,
                 Math.round(keyParams.yPos + keyParams.mAbsoluteHeight));
         mHashCode = computeHashCode(this);
@@ -987,8 +988,10 @@ public class Key implements Comparable<Key> {
         // params that may change
         public float mAbsoluteWidth;
         public float mAbsoluteHeight;
-        /** part of the height that is used for drawing the key (centered), for keys that are smaller than their row */
+        /** part of the height that is used for drawing the key, for keys that look smaller or larger than their row */
         public float mVisibleHeight = 1f;
+        /** whether the drawn key starts at the top of the row, centered otherwise */
+        public boolean mAlignTop = false;
         public float xPos;
         public float yPos;
 
@@ -1305,6 +1308,7 @@ public class Key implements Comparable<Key> {
             mAbsoluteWidth = keyParams.mAbsoluteWidth;
             mAbsoluteHeight = keyParams.mAbsoluteHeight;
             mVisibleHeight = keyParams.mVisibleHeight;
+            mAlignTop = keyParams.mAlignTop;
             mPopupKeys = keyParams.mPopupKeys;
             mPopupKeysColumnAndFlags = keyParams.mPopupKeysColumnAndFlags;
             mBackgroundType = keyParams.mBackgroundType;
