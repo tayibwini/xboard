@@ -91,4 +91,6 @@
     <string name="record_log_no_notification">Notifikasi tidak muncul karena tidak diizinkan. Kamu bisa menghentikan rekaman dari sini.</string>
     <string name="space_bar_gap">Jarak atas bawah spasi</string>
     <string name="space_bar_gap_summary">Ruang kosong di atas dan bawah tombol spasi, makin kecil makin tebal tombolnya</string>
+    <string name="clipboard_entry_pin">Sematkan</string>
+    <string name="clipboard_entry_unpin">Lepas sematan</string>
 </resources>

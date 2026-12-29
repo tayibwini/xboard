@@ -155,6 +155,15 @@ class ClipboardHistoryManager(
             clipboardDao?.deleteClipAt(index)
     }
 
+    /** also removes pinned entries */
+    fun removeEntryWithId(id: Long) {
+        val text = clipboardDao?.deleteClip(id)?.text ?: return
+        if (text != getPrimaryClipIfText()) return
+        // otherwise it would still be suggested, and may be added again later
+        ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
+        removeClipboardSuggestion()
+    }
+
     fun sortHistoryEntries() {
         clipboardDao?.sort()
     }

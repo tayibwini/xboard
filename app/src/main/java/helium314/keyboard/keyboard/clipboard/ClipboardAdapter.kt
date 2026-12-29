@@ -14,10 +14,17 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.graphics.drawable.toDrawable
 import androidx.recyclerview.widget.RecyclerView
+import helium314.keyboard.event.HapticEvent
+import helium314.keyboard.keyboard.internal.KeyboardIconsSet
+import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.ClipboardHistoryEntry
 import helium314.keyboard.latin.ClipboardHistoryManager
 import helium314.keyboard.latin.R
@@ -37,6 +44,16 @@ class ClipboardAdapter(
     var itemTypeFace: Typeface? = null
     var itemTextColor = 0
     var itemTextSize = 0f
+
+    /** the entry showing buttons for pinning and deleting after long press */
+    private var actionsId: Long? = null
+    private var actionsHolder: ViewHolder? = null
+
+    fun hideActions() {
+        actionsId = null
+        actionsHolder?.showActions(false)
+        actionsHolder = null
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -72,6 +89,9 @@ class ClipboardAdapter(
         private val pinnedIconView: ImageView
         private val contentTextView: TextView
         private val contentImageView: ImageView
+        private val contentView: View
+        private val actionsView: View
+        private val pinButton: ImageButton
 
         init {
             view.apply {
@@ -91,14 +111,33 @@ class ClipboardAdapter(
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, itemTextSize)
             }
             contentImageView = view.findViewById(R.id.clipboard_entry_image_content)
+            contentView = view.findViewById(R.id.clipboard_entry_content)
+            actionsView = view.findViewById(R.id.clipboard_entry_actions)
             clipboardLayoutParams.setItemProperties(view)
             val colors = Settings.getValues().mColors
+            val iconSize = (24 * view.resources.displayMetrics.density).roundToInt()
+            fun getIcon(drawable: Drawable?) = drawable?.toBitmap(iconSize, iconSize)?.toDrawable(view.resources)
+            pinButton = view.findViewById<ImageButton>(R.id.clipboard_entry_pin).apply {
+                setImageDrawable(getIcon(ContextCompat.getDrawable(context, pinnedIconResId)))
+                setOnClickListener { onAction { manager, id -> manager.toggleClipPinned(id) } }
+            }
+            view.findViewById<ImageButton>(R.id.clipboard_entry_delete).apply {
+                setImageDrawable(getIcon(KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_BIN, context)))
+                setColorFilter(colors.get(ColorType.KEY_TEXT))
+                setOnClickListener { onAction { manager, id -> manager.removeEntryWithId(id) } }
+            }
             colors.setColor(pinnedIconView, ColorType.CLIPBOARD_PIN)
         }
 
         fun setContent(historyEntry: ClipboardHistoryEntry?) {
             if (historyEntry == null) return
             itemView.tag = historyEntry.id
+            if (actionsHolder === this) actionsHolder = null // view is used for a different entry now
+            showActions(historyEntry.id == actionsId)
+            if (historyEntry.id == actionsId) actionsHolder = this
+            pinButton.setColorFilter(Settings.getValues().mColors.get(if (historyEntry.isPinned) ColorType.CLIPBOARD_PIN else ColorType.KEY_TEXT))
+            pinButton.contentDescription = itemView.context.getString(
+                if (historyEntry.isPinned) R.string.clipboard_entry_unpin else R.string.clipboard_entry_pin)
             if (historyEntry.filename != null) {
                 historyEntry.setImageAndDescription(contentImageView, contentTextView)
             } else {
@@ -107,6 +146,18 @@ class ClipboardAdapter(
             pinnedIconView.visibility = if (historyEntry.isPinned) View.VISIBLE else View.GONE
             contentImageView.visibility = if (historyEntry.filename != null) View.VISIBLE else View.GONE
             contentTextView.visibility = if (contentTextView.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        }
+
+        fun showActions(show: Boolean) {
+            actionsView.visibility = if (show) View.VISIBLE else View.GONE
+            contentView.alpha = if (show) 0.15f else 1f
+        }
+
+        private fun onAction(action: (ClipboardHistoryManager, Long) -> Unit) {
+            val id = itemView.tag as? Long ?: return
+            AudioAndHapticFeedbackManager.getInstance().performHapticFeedback(itemView, HapticEvent.KEY_PRESS)
+            hideActions()
+            clipboardHistoryManager?.let { action(it, id) }
         }
 
         @SuppressLint("ClickableViewAccessibility")
@@ -118,11 +169,16 @@ class ClipboardAdapter(
         }
 
         override fun onClick(view: View) {
-            keyEventListener.onKeyUp(view.tag as Long)
+            if (actionsId != null) hideActions() // only close the buttons, inserting the text would be unexpected
+            else keyEventListener.onKeyUp(view.tag as Long)
         }
 
         override fun onLongClick(view: View): Boolean {
-            clipboardHistoryManager?.toggleClipPinned(view.tag as Long)
+            hideActions()
+            AudioAndHapticFeedbackManager.getInstance().performHapticFeedback(view, HapticEvent.KEY_LONG_PRESS)
+            actionsId = view.tag as Long
+            actionsHolder = this
+            showActions(true)
             return true
         }
     }
