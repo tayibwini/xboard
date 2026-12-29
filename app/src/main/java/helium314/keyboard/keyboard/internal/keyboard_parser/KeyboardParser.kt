@@ -93,8 +93,9 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (rows.size < 2) return
         val sv = Settings.getValues()
         val bottomRow = rows.last()
-        val hasSpace = bottomRow.any { it.mCode == Constants.CODE_SPACE }
-        val scale = sv.mBottomRowScale
+        // number pads have a different bottom row
+        val hasSpace = params.mId.element.isAlphaOrSymbol && bottomRow.any { it.mCode == Constants.CODE_SPACE }
+        val scale = if (hasSpace) sv.mBottomRowScale else 1f
         val shift = if (hasSpace) sv.mBottomRowShift else 0f
         val unit = rows.size / (rows.size - 1 + scale - shift)
         rows.forEachIndexed { i, row ->
@@ -111,7 +112,7 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             it.mAlignTop = true
         }
         // only the space bar should be higher, other keys in the bottom row look like the keys above
-        if (scale > 1 && hasSpace)
+        if (scale > 1)
             bottomRow.forEach { if (it.mCode != Constants.CODE_SPACE) it.mVisibleHeight = 1 / scale }
     }
 

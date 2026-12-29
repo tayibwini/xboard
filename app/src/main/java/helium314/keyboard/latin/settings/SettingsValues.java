@@ -143,7 +143,9 @@ public class SettingsValues {
     public final boolean mRemoveRedundantPopups;
     public final String mSpaceBarText;
     /** size of key labels relative to HeliBoard if the font scale is 100% */
-    private static final float BASE_FONT_SCALE = 0.9f;
+    private static final float BASE_FONT_SCALE = 0.855f;
+    /** height of the space bar in portrait mode relative to HeliBoard if it is set to 100%, there is not enough space in landscape */
+    private static final float BASE_BOTTOM_ROW_SCALE = 1.3f;
     public final float mFontSizeMultiplier;
     public final float mHintFontSizeMultiplier;
     public final float mFontSizeMultiplierEmoji;
@@ -278,9 +280,9 @@ public class SettingsValues {
             && (mInputAttributes.mShouldShowSuggestions || mOverrideShowingSuggestions) && !mSuggestionStripHiddenPerUserSettings;
         mIncognitoModeEnabled = prefs.getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE) || mInputAttributes.mNoLearning
                 || mInputAttributes.mIsPasswordField;
-        mBottomRowScale = Settings.readBottomRowScale(prefs, isLandscape, isFolded);
+        mBottomRowScale = (isLandscape ? 1f : BASE_BOTTOM_ROW_SCALE) * Settings.readBottomRowScale(prefs, isLandscape, isFolded);
         mBottomRowShift = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) ? 0f
-                : 0.35f * (1 - prefs.getInt(Settings.PREF_BOTTOM_ROW_DISTANCE, Defaults.PREF_BOTTOM_ROW_DISTANCE) / 100f);
+                : (isLandscape ? 0.175f : 0.35f) * (1 - prefs.getInt(Settings.PREF_BOTTOM_ROW_DISTANCE, Defaults.PREF_BOTTOM_ROW_DISTANCE) / 100f);
         mSpaceSwipeHorizontal = Settings.readHorizontalSpaceSwipe(prefs);
         mSpaceSwipeVertical = Settings.readVerticalSpaceSwipe(prefs);
         mLanguageSwipeDistance = prefs.getInt(Settings.PREF_LANGUAGE_SWIPE_DISTANCE, Defaults.PREF_LANGUAGE_SWIPE_DISTANCE);

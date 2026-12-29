@@ -752,6 +752,21 @@ private object AppUpgrade {
             val spaceBarPrefs = prefs.all.keys.filter { it == "space_bar_gap" || it.startsWith(Settings.PREF_BOTTOM_ROW_SCALE_PREFIX) }
             prefs.edit { spaceBarPrefs.forEach { remove(it) } }
         }
+        if (oldVersion in 4304..4323) {
+            // 95% font scale and 130% space bar height in Xboard 1.2.8 are the new 100%
+            fun rescale(key: String, factor: Float, range: ClosedFloatingPointRange<Float>) {
+                if (!prefs.contains(key)) return
+                val new = prefs.getFloat(key, 1f) / factor
+                prefs.edit {
+                    // values set using a slider are not exact
+                    if (new in 0.98f..1.02f) remove(key)
+                    else putFloat(key, new.coerceIn(range))
+                }
+            }
+            rescale(Settings.PREF_FONT_SCALE, 0.95f, 0.5f..1.5f)
+            for (index in listOf(0, 2)) // portrait, normal and folded
+                rescale(createPrefKeyForBooleanSettings(Settings.PREF_BOTTOM_ROW_SCALE_PREFIX, index, 2), 1.3f, 0.5f..2f)
+        }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
