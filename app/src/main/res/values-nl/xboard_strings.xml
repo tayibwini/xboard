@@ -9,4 +9,6 @@
     <string name="xboard_statistics_delete">Statistieken verwijderen</string>
     <string name="xboard_statistics_delete_message">Stoppen met bijhouden en alle cijfers verwijderen?</string>
     <string name="xboard_statistics_restart_message">Opnieuw beginnen? De vorige cijfers worden verwijderd.</string>
+    <string name="immediate_spacing">Directe spatie</string>
+    <string name="immediate_spacing_summary">Voegt de spatie direct na het leesteken in, zonder op het volgende woord te wachten</string>
 </resources>

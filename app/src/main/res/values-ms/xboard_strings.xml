@@ -9,4 +9,6 @@
     <string name="xboard_statistics_delete">Padam statistik</string>
     <string name="xboard_statistics_delete_message">Berhenti merakam dan padam semua angka?</string>
     <string name="xboard_statistics_restart_message">Mulakan semula? Angka sebelumnya akan dipadamkan.</string>
+    <string name="immediate_spacing">Jarak serta-merta</string>
+    <string name="immediate_spacing_summary">Masukkan ruang sebaik sahaja selepas tanda baca, tanpa menunggu perkataan seterusnya</string>
 </resources>

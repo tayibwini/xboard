@@ -49,4 +49,6 @@
     <string name="xboard_statistics_delete">Delete statistics</string>
     <string name="xboard_statistics_delete_message">Stop recording and delete all numbers?</string>
     <string name="xboard_statistics_restart_message">Start again? The previous numbers will be deleted.</string>
+    <string name="immediate_spacing">Immediate spacing</string>
+    <string name="immediate_spacing_summary">Insert the space right after the punctuation, without waiting for the next word</string>
 </resources>

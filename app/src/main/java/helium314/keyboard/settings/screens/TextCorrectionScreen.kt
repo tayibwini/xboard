@@ -72,6 +72,8 @@ fun TextCorrectionScreen(
         R.string.settings_category_space,
         Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD,
         Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION,
+        if (prefs.getBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, Defaults.PREF_AUTOSPACE_AFTER_PUNCTUATION))
+            Settings.PREF_IMMEDIATE_PUNCTUATION_SPACE else null,
         Settings.PREF_AUTOSPACE_AFTER_SUGGESTION,
         if (gestureEnabled) Settings.PREF_AUTOSPACE_BEFORE_GESTURE_TYPING else null,
         if (gestureEnabled) Settings.PREF_AUTOSPACE_AFTER_GESTURE_TYPING else null,
@@ -169,6 +171,11 @@ fun createCorrectionSettings(context: Context) = listOf(
         R.string.autospace_after_punctuation, R.string.autospace_after_punctuation_summary
     ) {
         SwitchPreference(it, Defaults.PREF_AUTOSPACE_AFTER_PUNCTUATION)
+    },
+    Setting(context, Settings.PREF_IMMEDIATE_PUNCTUATION_SPACE,
+        R.string.immediate_spacing, R.string.immediate_spacing_summary
+    ) {
+        SwitchPreference(it, Defaults.PREF_IMMEDIATE_PUNCTUATION_SPACE)
     },
     Setting(context, Settings.PREF_AUTOSPACE_AFTER_SUGGESTION, R.string.autospace_after_suggestion) {
         SwitchPreference(it, Defaults.PREF_AUTOSPACE_AFTER_SUGGESTION)

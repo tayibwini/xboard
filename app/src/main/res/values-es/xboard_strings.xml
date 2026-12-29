@@ -9,4 +9,6 @@
     <string name="xboard_statistics_delete">Eliminar estadísticas</string>
     <string name="xboard_statistics_delete_message">¿Detener el registro y eliminar todas las cifras?</string>
     <string name="xboard_statistics_restart_message">¿Empezar de nuevo? Se eliminarán las cifras anteriores.</string>
+    <string name="immediate_spacing">Espacio inmediato</string>
+    <string name="immediate_spacing_summary">Inserta el espacio justo después del signo de puntuación, sin esperar a la siguiente palabra</string>
 </resources>

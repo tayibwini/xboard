@@ -9,4 +9,6 @@
     <string name="xboard_statistics_delete">删除统计数据</string>
     <string name="xboard_statistics_delete_message">停止记录并删除所有数据？</string>
     <string name="xboard_statistics_restart_message">重新开始？之前的数据将被删除。</string>
+    <string name="immediate_spacing">立即插入空格</string>
+    <string name="immediate_spacing_summary">在标点符号后立即插入空格，无需等待下一个词</string>
 </resources>

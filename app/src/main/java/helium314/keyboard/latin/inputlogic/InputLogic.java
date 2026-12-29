@@ -472,7 +472,12 @@ public final class InputLogic {
         mJustRevertedACommit = false;
         if (mIsHeldDelete && !(event.isKeyRepeat() && event.getKeyCode() == KeyCode.DELETE))
             finishHeldDelete(settingsValues, handler);
-
+        if (mSpaceState == SpaceState.AUTOMATIC && PunctuationSpace.replacesSpace(event.getCodePoint())) {
+            mConnection.beginBatchEdit();
+            mConnection.removeTrailingSpace();
+            mConnection.endBatchEdit();
+            mSpaceState = SpaceState.PHANTOM;
+        }
 
         Event processedEvent = mWordComposer.processEvent(event);
         InputTransaction inputTransaction = new InputTransaction(settingsValues,
@@ -711,6 +716,10 @@ public final class InputLogic {
                 inputTransaction.setRequiresUpdateSuggestions();
                 if (mSpaceState == SpaceState.PHANTOM && sv.mShiftRemovesAutospace)
                     mSpaceState = SpaceState.NONE;
+                else if (mSpaceState == SpaceState.AUTOMATIC && sv.mShiftRemovesAutospace) {
+                    mConnection.removeTrailingSpace();
+                    mSpaceState = SpaceState.NONE;
+                }
                 break;
             }
             case KeyCode.CAPS_LOCK: {
@@ -1226,7 +1235,12 @@ public final class InputLogic {
 
             enterInlineEmojiSearchIfNeeded(codePoint, settingsValues);
 
+            final int codePointBefore = mConnection.getCodePointBeforeCursor();
             mConnection.commitCodePoint(codePoint);
+            if (mSpaceState == SpaceState.PHANTOM && settingsValues.mImmediatePunctuationSpace && !isInlineEmojiSearchAction()
+                    && PunctuationSpace.canBeImmediate(codePoint, codePointBefore)) {
+                insertImmediateSpace(settingsValues);
+            }
 
             if (isInlineEmojiSearchAction()) {
                 inputTransaction.setRequiresUpdateSuggestions();
@@ -1355,7 +1369,14 @@ public final class InputLogic {
             inputTransaction.setRequiresUpdateSuggestions();
             return;
         }
-        if (mLastComposedWord.canRevertCommit() && sv.mBackspaceRevertsAutocorrect) {
+        final boolean canRevertCommit = mLastComposedWord.canRevertCommit() && sv.mBackspaceRevertsAutocorrect;
+        if (SpaceState.AUTOMATIC == inputTransaction.getSpaceState() && !deleteWord
+                && mConnection.getCodePointBeforeCursor() == Constants.CODE_SPACE) {
+            // the user did not type the space, so it must not be in the way when reverting the word before the punctuation
+            mConnection.removeTrailingSpace();
+            if (!canRevertCommit) return;
+        }
+        if (canRevertCommit) {
             String lastComposedWord = mLastComposedWord.mTypedWord;
             revertCommit(inputTransaction);
             StatsUtils.onRevertAutoCorrect();
@@ -2289,6 +2310,15 @@ public final class InputLogic {
             mConnection.commitCodePoint(Constants.CODE_SPACE);
             // todo: why not remove phantom space state?
         }
+    }
+
+    /** replaces the phantom space state with an actual space after punctuation, if possible */
+    private void insertImmediateSpace(final SettingsValues settingsValues) {
+        final CharSequence textAfter = mConnection.getTextAfterCursor(1, 0);
+        if (textAfter != null && textAfter.length() > 0 && Character.isWhitespace(textAfter.charAt(0))) return;
+        insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
+        if (mConnection.getCodePointBeforeCursor() == Constants.CODE_SPACE)
+            mSpaceState = SpaceState.AUTOMATIC;
     }
 
     private boolean textBeforeCursorMayBeUrlOrSimilar(final SettingsValues settingsValues, final Boolean forAutoSpace) {

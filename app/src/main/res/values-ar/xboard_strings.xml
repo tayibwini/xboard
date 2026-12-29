@@ -9,4 +9,6 @@
     <string name="xboard_statistics_delete">حذف الإحصاءات</string>
     <string name="xboard_statistics_delete_message">هل تريد إيقاف التسجيل وحذف كل الأرقام؟</string>
     <string name="xboard_statistics_restart_message">هل تريد البدء من جديد؟ سيتم حذف الأرقام السابقة.</string>
+    <string name="immediate_spacing">مسافة فورية</string>
+    <string name="immediate_spacing_summary">إدراج المسافة مباشرة بعد علامة الترقيم دون انتظار الكلمة التالية</string>
 </resources>

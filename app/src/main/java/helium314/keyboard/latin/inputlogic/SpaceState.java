@@ -9,7 +9,7 @@ package helium314.keyboard.latin.inputlogic;
 /**
  * Class for managing space states.
  *
- * At any given time, the input logic is in one of five possible space states. Depending on the
+ * At any given time, the input logic is in one of six possible space states. Depending on the
  * current space state, some behavior will change; the prime example of this is the PHANTOM state,
  * in which any subsequent letter input will input a space before the letter. Read on the
  * description inside this class for each of the space states.
@@ -37,6 +37,10 @@ public class SpaceState {
     // Phantom spaces happen when a user chooses a word from the suggestion strip. In this state,
     // non-separators insert a space before they get inserted.
     public static final int PHANTOM = 4;
+    // Automatic space: a space that was inserted immediately after punctuation. Letters and digits just follow it. In
+    // this state, pressing backspace removes only the space, and for other characters the space is replaced by a phantom
+    // space, so it's moved after further punctuation, and is not doubled if the user presses space.
+    public static final int AUTOMATIC = 5;
 
     private SpaceState() {
         // This class is not publicly instantiable.

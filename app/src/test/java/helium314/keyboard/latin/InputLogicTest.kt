@@ -253,6 +253,35 @@ class InputLogicTest {
         assertEquals("10.000,5 10:30 $5 :D", text)
     }
 
+    @Test fun `immediate space after punctuation`() {
+        fun start() {
+            reset()
+            latinIME.prefs().edit {
+                putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true)
+                putBoolean(Settings.PREF_IMMEDIATE_PUNCTUATION_SPACE, true)
+            }
+        }
+        start()
+        chainInput("hello,")
+        assertEquals("hello, ", text)
+        chainInput("you")
+        assertEquals("hello, you", text)
+        start()
+        chainInput("hello?!")
+        assertEquals("hello?! ", text)
+        input(' ') // no second space
+        assertEquals("hello?! ", text)
+        start()
+        chainInput("hello,")
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("hello,", text)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("hello", text)
+        start()
+        chainInput("10.000,5")
+        assertEquals("10.000,5", text)
+    }
+
     @Test fun autospaceButWithTextAfter() {
         setText("hello there")
         setCursorPosition(5) // after hello

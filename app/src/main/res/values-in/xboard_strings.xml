@@ -77,4 +77,6 @@
     <string name="xboard_statistics_delete">Hapus statistik</string>
     <string name="xboard_statistics_delete_message">Berhenti merekam dan hapus semua angka?</string>
     <string name="xboard_statistics_restart_message">Mulai lagi? Angka sebelumnya akan dihapus.</string>
+    <string name="immediate_spacing">Spasi langsung</string>
+    <string name="immediate_spacing_summary">Spasi langsung muncul setelah tanda baca, tanpa menunggu kata berikutnya</string>
 </resources>

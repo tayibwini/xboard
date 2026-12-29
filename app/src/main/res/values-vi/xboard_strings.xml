@@ -9,4 +9,6 @@
     <string name="xboard_statistics_delete">Xóa số liệu thống kê</string>
     <string name="xboard_statistics_delete_message">Dừng ghi và xóa tất cả số liệu?</string>
     <string name="xboard_statistics_restart_message">Bắt đầu lại? Số liệu trước đó sẽ bị xóa.</string>
+    <string name="immediate_spacing">Thêm dấu cách ngay</string>
+    <string name="immediate_spacing_summary">Thêm dấu cách ngay sau dấu câu mà không cần chờ từ tiếp theo</string>
 </resources>

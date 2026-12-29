@@ -9,4 +9,6 @@
     <string name="xboard_statistics_delete">İstatistikleri sil</string>
     <string name="xboard_statistics_delete_message">Kayıt durdurulup tüm sayılar silinsin mi?</string>
     <string name="xboard_statistics_restart_message">Yeniden başlatılsın mı? Önceki sayılar silinecek.</string>
+    <string name="immediate_spacing">Anında boşluk</string>
+    <string name="immediate_spacing_summary">Sonraki sözcüğü beklemeden noktalama işaretinden hemen sonra boşluk ekler</string>
 </resources>

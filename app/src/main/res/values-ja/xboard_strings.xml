@@ -9,4 +9,6 @@
     <string name="xboard_statistics_delete">統計を削除</string>
     <string name="xboard_statistics_delete_message">記録を停止してすべての数値を削除しますか？</string>
     <string name="xboard_statistics_restart_message">最初からやり直しますか？以前の数値は削除されます。</string>
+    <string name="immediate_spacing">すぐにスペースを挿入</string>
+    <string name="immediate_spacing_summary">次の単語を待たずに、句読点の直後にスペースを挿入します</string>
 </resources>

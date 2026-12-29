@@ -9,4 +9,6 @@
     <string name="xboard_statistics_delete">Statistiken löschen</string>
     <string name="xboard_statistics_delete_message">Aufzeichnung beenden und alle Zahlen löschen?</string>
     <string name="xboard_statistics_restart_message">Neu beginnen? Die bisherigen Zahlen werden gelöscht.</string>
+    <string name="immediate_spacing">Leerzeichen sofort einfügen</string>
+    <string name="immediate_spacing_summary">Fügt das Leerzeichen direkt nach dem Satzzeichen ein, ohne auf das nächste Wort zu warten</string>
 </resources>
