@@ -17,6 +17,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Debug;
 import android.os.Message;
+import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
@@ -79,6 +80,7 @@ import helium314.keyboard.latin.utils.ToolbarMode;
 import helium314.keyboard.settings.SettingsActivity2;
 import helium314.keyboard.xboard.HeldDelete;
 import helium314.keyboard.coretypinglearning.CoreTypingLearning;
+import helium314.keyboard.xboard.LogRecorder;
 import kotlin.Unit;
 
 import java.util.ArrayList;
@@ -834,6 +836,7 @@ public class LatinIME extends InputMethodService implements
             }
             return;
         }
+        LogRecorder.onStartInput(editorInfo, restarting);
         Log.i(TAG, (restarting ? "Res" : "S") +"tarting input. Cursor position = " + editorInfo.initialSelStart + "," + editorInfo.initialSelEnd);
         if (DebugFlags.DEBUG_ENABLED) {
             EditorInfoCompatUtils.INSTANCE.debugLog(editorInfo, TAG);
@@ -1005,6 +1008,9 @@ public class LatinIME extends InputMethodService implements
                     + ", nss=" + newSelStart + ", nse=" + newSelEnd
                     + ", cs=" + composingSpanStart + ", ce=" + composingSpanEnd);
         }
+
+        LogRecorder.event("selection " + oldSelStart + ".." + oldSelEnd + " -> " + newSelStart + ".." + newSelEnd
+                + ", composing " + composingSpanStart + ".." + composingSpanEnd);
 
         // This call happens whether our view is displayed or not, but if it's not then we should
         // not attempt recorrection. This is true even with a hardware keyboard connected: if the
@@ -1288,10 +1294,12 @@ public class LatinIME extends InputMethodService implements
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
             mRichImm.switchToShortcutIme(this);
         }
+        final long startTime = SystemClock.uptimeMillis();
         InputTransaction completeInputTransaction =
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
         updateStateAfterInputTransaction(completeInputTransaction);
         mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+        LogRecorder.onKey(event, mInputLogic.getStateForLog(), SystemClock.uptimeMillis() - startTime);
     }
 
     public void onTextInput(@Nullable String rawText) {
@@ -1304,6 +1312,7 @@ public class LatinIME extends InputMethodService implements
         updateStateAfterInputTransaction(completeInputTransaction);
         mInputLogic.restartSuggestionsOnWordTouchedByCursor(mSettings.getCurrent());
         mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+        LogRecorder.event("symbol or emoji -> " + mInputLogic.getStateForLog());
     }
 
     public void onStartBatchInput() {
@@ -1412,6 +1421,7 @@ public class LatinIME extends InputMethodService implements
                 mSettings.getCurrent(), suggestionInfo, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
         updateStateAfterInputTransaction(completeInputTransaction);
         CoreTypingLearning.onSuggestionPicked();
+        LogRecorder.event("suggestion picked, kind " + suggestionInfo.getKind() + " -> " + mInputLogic.getStateForLog());
     }
 
     /**

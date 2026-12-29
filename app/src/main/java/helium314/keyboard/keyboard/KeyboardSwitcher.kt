@@ -51,6 +51,7 @@ import helium314.keyboard.latin.utils.SubtypeUtilsAdditional.createDefaultSubtyp
 import helium314.keyboard.latin.utils.ToolbarMode
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.updateSoftInputWindowLayoutParameters
+import helium314.keyboard.xboard.LogRecorder
 
 class KeyboardSwitcher private constructor() {
     // created in onCreateInputView (called by LatinIME before starting input), i.e. might not exist initially
@@ -635,6 +636,7 @@ class KeyboardSwitcher private constructor() {
             // TODO: pass this object to setKeyboard instead of getting the current values.
             val oldKeyboard = inputView.keyboardView.keyboard
             val newKeyboard = keyboardLayoutSet!!.getKeyboard(keyboardElement)
+            if (oldKeyboard?.mId?.element != keyboardElement) LogRecorder.event("keyboard $keyboardElement")
             inputView.keyboardView.setKeyboard(newKeyboard)
             inputView.root.setKeyboardTopPadding(newKeyboard.mTopPadding)
             inputView.keyboardView.setKeyPreviewPopupEnabled(currentSettingsValues.mKeyPreviewPopupOn)

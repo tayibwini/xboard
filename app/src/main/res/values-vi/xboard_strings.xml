@@ -11,4 +11,7 @@
     <string name="xboard_statistics_restart_message">Bắt đầu lại? Số liệu trước đó sẽ bị xóa.</string>
     <string name="immediate_spacing">Thêm dấu cách ngay</string>
     <string name="immediate_spacing_summary">Thêm dấu cách ngay sau dấu câu mà không cần chờ từ tiếp theo</string>
+    <string name="record_log">Ghi nhật ký</string>
+    <string name="record_log_stop">Dừng</string>
+    <string name="record_log_notification">Đang ghi nhật ký</string>
 </resources>

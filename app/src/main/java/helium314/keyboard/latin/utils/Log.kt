@@ -1,6 +1,7 @@
 package helium314.keyboard.latin.utils
 
 import android.os.Build
+import helium314.keyboard.xboard.LogRecorder
 import java.time.LocalDateTime
 import java.util.Date
 
@@ -71,6 +72,7 @@ object Log {
     }
 
     private fun log(line: LogLine) {
+        LogRecorder.onAppLog(line.level, line.tag, line.message)
         synchronized(logLines) {
             if (logLines.size > 12000) // clear oldest entries if list gets too long
                 logLines.subList(0, 2000).clear()

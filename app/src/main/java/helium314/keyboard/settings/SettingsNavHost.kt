@@ -28,6 +28,7 @@ import helium314.keyboard.settings.screens.MainSettingsScreen
 import helium314.keyboard.settings.screens.PersonalDictionariesScreen
 import helium314.keyboard.settings.screens.PersonalDictionaryScreen
 import helium314.keyboard.settings.screens.PreferencesScreen
+import helium314.keyboard.settings.screens.RecordLogScreen
 import helium314.keyboard.settings.screens.SecondaryLayoutScreen
 import helium314.keyboard.settings.screens.SubtypeScreen
 import helium314.keyboard.settings.screens.TextCorrectionScreen
@@ -100,6 +101,9 @@ fun SettingsNavHost(
         composable(SettingsDestination.TypingStatistics) {
             TypingStatisticsScreen(onClickBack = ::goBack)
         }
+        composable(SettingsDestination.RecordLog) {
+            RecordLogScreen(onClickBack = ::goBack)
+        }
         composable(SettingsDestination.Debug) {
             DebugScreen(onClickBack = ::goBack)
         }
@@ -148,6 +152,7 @@ object SettingsDestination {
     const val GestureTyping = "gesture_typing"
     const val Advanced = "advanced"
     const val TypingStatistics = "typing_statistics"
+    const val RecordLog = "record_log"
     const val Debug = "debug"
     const val Appearance = "appearance"
     const val Colors = "colors/"

@@ -11,4 +11,7 @@
     <string name="xboard_statistics_restart_message">다시 시작할까요? 이전 수치는 삭제됩니다.</string>
     <string name="immediate_spacing">즉시 띄어쓰기</string>
     <string name="immediate_spacing_summary">다음 단어를 기다리지 않고 문장 부호 바로 뒤에 공백을 넣습니다</string>
+    <string name="record_log">로그 기록</string>
+    <string name="record_log_stop">중지</string>
+    <string name="record_log_notification">로그 기록 중</string>
 </resources>

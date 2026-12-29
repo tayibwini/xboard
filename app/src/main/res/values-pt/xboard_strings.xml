@@ -11,4 +11,7 @@
     <string name="xboard_statistics_restart_message">Começar de novo? Os números anteriores serão excluídos.</string>
     <string name="immediate_spacing">Espaço imediato</string>
     <string name="immediate_spacing_summary">Insere o espaço logo após a pontuação, sem esperar pela próxima palavra</string>
+    <string name="record_log">Gravar log</string>
+    <string name="record_log_stop">Parar</string>
+    <string name="record_log_notification">Gravando log</string>
 </resources>

@@ -79,4 +79,14 @@
     <string name="xboard_statistics_restart_message">Mulai lagi? Angka sebelumnya akan dihapus.</string>
     <string name="immediate_spacing">Spasi langsung</string>
     <string name="immediate_spacing_summary">Spasi langsung muncul setelah tanda baca, tanpa menunggu kata berikutnya</string>
+    <string name="record_log">Rekam Log</string>
+    <string name="record_log_stop">Berhenti</string>
+    <string name="record_log_notification">Merekam log</string>
+    <string name="record_log_notification_text">Pakai keyboard seperti biasa sampai masalahnya muncul</string>
+    <string name="record_log_summary">Merekam apa yang dilakukan keyboard, untuk mencari bug</string>
+    <string name="record_log_details">Tombol direkam menurut jenisnya saja (huruf, angka, spasi…), ditambah tanda baca, posisi kursor, error, setelan, dan nama aplikasi tempat kamu mengetik, bukan teksnya. Tombol di kolom password dan mode incognito tidak direkam. Berhenti setelah 24 jam.</string>
+    <string name="record_log_delete">Hapus log</string>
+    <string name="record_log_delete_message">Berhenti merekam dan hapus log?</string>
+    <string name="record_log_restart_message">Mulai lagi? Log sebelumnya akan dihapus.</string>
+    <string name="record_log_no_notification">Notifikasi tidak muncul karena tidak diizinkan. Kamu bisa menghentikan rekaman dari sini.</string>
 </resources>

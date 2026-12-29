@@ -51,4 +51,14 @@
     <string name="xboard_statistics_restart_message">Start again? The previous numbers will be deleted.</string>
     <string name="immediate_spacing">Immediate spacing</string>
     <string name="immediate_spacing_summary">Insert the space right after the punctuation, without waiting for the next word</string>
+    <string name="record_log">Record log</string>
+    <string name="record_log_stop">Stop</string>
+    <string name="record_log_notification">Recording log</string>
+    <string name="record_log_notification_text">Use the keyboard as usual until the problem appears</string>
+    <string name="record_log_summary">Records what the keyboard does, for finding bugs</string>
+    <string name="record_log_details">Records keys only by type (letter, digit, space…), punctuation, cursor position, errors, settings and the apps where you type, never the text itself. Keys in password fields and incognito mode are not recorded. Stops after 24 hours.</string>
+    <string name="record_log_delete">Delete log</string>
+    <string name="record_log_delete_message">Stop recording and delete the log?</string>
+    <string name="record_log_restart_message">Start again? The previous log will be deleted.</string>
+    <string name="record_log_no_notification">No notification without permission. You can stop recording here.</string>
 </resources>

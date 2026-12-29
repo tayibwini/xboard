@@ -11,4 +11,7 @@
     <string name="xboard_statistics_restart_message">Mulakan semula? Angka sebelumnya akan dipadamkan.</string>
     <string name="immediate_spacing">Jarak serta-merta</string>
     <string name="immediate_spacing_summary">Masukkan ruang sebaik sahaja selepas tanda baca, tanpa menunggu perkataan seterusnya</string>
+    <string name="record_log">Rakam log</string>
+    <string name="record_log_stop">Berhenti</string>
+    <string name="record_log_notification">Merakam log</string>
 </resources>

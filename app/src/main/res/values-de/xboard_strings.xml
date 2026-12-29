@@ -11,4 +11,7 @@
     <string name="xboard_statistics_restart_message">Neu beginnen? Die bisherigen Zahlen werden gelöscht.</string>
     <string name="immediate_spacing">Leerzeichen sofort einfügen</string>
     <string name="immediate_spacing_summary">Fügt das Leerzeichen direkt nach dem Satzzeichen ein, ohne auf das nächste Wort zu warten</string>
+    <string name="record_log">Protokoll aufzeichnen</string>
+    <string name="record_log_stop">Beenden</string>
+    <string name="record_log_notification">Protokoll wird aufgezeichnet</string>
 </resources>

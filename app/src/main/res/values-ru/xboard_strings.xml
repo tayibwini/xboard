@@ -11,4 +11,7 @@
     <string name="xboard_statistics_restart_message">Начать заново? Предыдущие цифры будут удалены.</string>
     <string name="immediate_spacing">Пробел сразу</string>
     <string name="immediate_spacing_summary">Вставлять пробел сразу после знака препинания, не дожидаясь следующего слова</string>
+    <string name="record_log">Запись журнала</string>
+    <string name="record_log_stop">Остановить</string>
+    <string name="record_log_notification">Идёт запись журнала</string>
 </resources>

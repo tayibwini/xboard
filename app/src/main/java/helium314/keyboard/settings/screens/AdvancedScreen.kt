@@ -85,6 +85,7 @@ fun AdvancedSettingsScreen(
         Settings.PREF_TIMESTAMP_FORMAT,
         SettingsWithoutKey.BACKUP_RESTORE,
         SettingsWithoutKey.TYPING_STATISTICS,
+        SettingsWithoutKey.RECORD_LOG,
         if (BuildConfig.DEBUG || prefs.getBoolean(DebugSettings.PREF_SHOW_DEBUG_SETTINGS, Defaults.PREF_SHOW_DEBUG_SETTINGS))
             SettingsWithoutKey.DEBUG_SETTINGS else null,
         R.string.xboard_online_category,
@@ -243,6 +244,13 @@ fun createAdvancedSettings(context: Context) = listOf(
             name = it.title,
             description = it.description,
             onClick = { SettingsDestination.navigateTo(SettingsDestination.TypingStatistics) }
+        ) { NextScreenIcon() }
+    },
+    Setting(context, SettingsWithoutKey.RECORD_LOG, R.string.record_log, R.string.record_log_summary) {
+        Preference(
+            name = it.title,
+            description = it.description,
+            onClick = { SettingsDestination.navigateTo(SettingsDestination.RecordLog) }
         ) { NextScreenIcon() }
     },
     Setting(context, SettingsWithoutKey.BACKUP_RESTORE, R.string.backup_restore_title) {

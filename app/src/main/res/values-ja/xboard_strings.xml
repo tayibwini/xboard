@@ -11,4 +11,7 @@
     <string name="xboard_statistics_restart_message">最初からやり直しますか？以前の数値は削除されます。</string>
     <string name="immediate_spacing">すぐにスペースを挿入</string>
     <string name="immediate_spacing_summary">次の単語を待たずに、句読点の直後にスペースを挿入します</string>
+    <string name="record_log">ログを記録</string>
+    <string name="record_log_stop">停止</string>
+    <string name="record_log_notification">ログを記録中</string>
 </resources>

@@ -79,6 +79,7 @@ object SettingsWithoutKey {
     const val SAVE_LOG = "save_log"
     const val BACKUP_RESTORE = "backup_restore"
     const val TYPING_STATISTICS = "typing_statistics"
+    const val RECORD_LOG = "record_log"
     const val DEBUG_SETTINGS = "screen_debug"
     const val LOAD_GESTURE_LIB = "load_gesture_library"
     const val BACKGROUND_IMAGE = "background_image"

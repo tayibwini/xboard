@@ -14,6 +14,7 @@ import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.xboard.LogRecorder
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -45,6 +46,7 @@ private class CrashReportExceptionHandler(val appContext: Context) : Thread.Unca
     }
 
     override fun uncaughtException(t: Thread, e: Throwable) {
+        LogRecorder.onCrash(e)
         val stackTrace = StringWriter()
 
         e.printStackTrace(PrintWriter(stackTrace))

@@ -11,4 +11,7 @@
     <string name="xboard_statistics_restart_message">重新开始？之前的数据将被删除。</string>
     <string name="immediate_spacing">立即插入空格</string>
     <string name="immediate_spacing_summary">在标点符号后立即插入空格，无需等待下一个词</string>
+    <string name="record_log">记录日志</string>
+    <string name="record_log_stop">停止</string>
+    <string name="record_log_notification">正在记录日志</string>
 </resources>

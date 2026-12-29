@@ -11,4 +11,7 @@
     <string name="xboard_statistics_restart_message">Yeniden başlatılsın mı? Önceki sayılar silinecek.</string>
     <string name="immediate_spacing">Anında boşluk</string>
     <string name="immediate_spacing_summary">Sonraki sözcüğü beklemeden noktalama işaretinden hemen sonra boşluk ekler</string>
+    <string name="record_log">Günlük kaydet</string>
+    <string name="record_log_stop">Durdur</string>
+    <string name="record_log_notification">Günlük kaydediliyor</string>
 </resources>

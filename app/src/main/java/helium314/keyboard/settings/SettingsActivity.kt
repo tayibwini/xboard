@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import helium314.keyboard.xboard.LogRecorder
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -94,6 +95,7 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
         if (!UncachedInputMethodManagerUtils.isThisImeCurrent(this, imm))
             jobs.add(lifecycleScope.launch(Dispatchers.Default) { KeyboardIconsSet.instance.loadIcons(ctx) }) // otherwise we may crash when displaying toolbar keys
 
+        val openLogRecorder = intent?.getBooleanExtra(LogRecorder.EXTRA_OPEN, false) ?: false
         val spellchecker = intent?.getBooleanExtra("spellchecker", false) ?: false
 
         val cv = runBlocking { cvDeferred.await() }
@@ -130,7 +132,10 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                     else if (showWelcomeWizard) {
                         WelcomeWizard(close = { showWelcomeWizard = false }, finish = this::finish)
                     } else {
-                        SettingsNavHost(onClickBack = { this.finish() })
+                        SettingsNavHost(
+                            onClickBack = { this.finish() },
+                            startDestination = if (openLogRecorder) SettingsDestination.RecordLog else null
+                        )
                         if (crashReports.isNotEmpty()) {
                             val ctx = LocalContext.current
                             ConfirmationDialog(

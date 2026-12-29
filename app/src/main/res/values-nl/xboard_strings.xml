@@ -11,4 +11,7 @@
     <string name="xboard_statistics_restart_message">Opnieuw beginnen? De vorige cijfers worden verwijderd.</string>
     <string name="immediate_spacing">Directe spatie</string>
     <string name="immediate_spacing_summary">Voegt de spatie direct na het leesteken in, zonder op het volgende woord te wachten</string>
+    <string name="record_log">Logboek opnemen</string>
+    <string name="record_log_stop">Stoppen</string>
+    <string name="record_log_notification">Logboek wordt opgenomen</string>
 </resources>

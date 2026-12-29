@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.tayibwini.xboard"
         minSdk = 21
         targetSdk = 37
-        versionCode = 4320 // keep above HeliBoard's, AppUpgrade migrations depend on it
-        versionName = "1.2.13"
+        versionCode = 4321 // keep above HeliBoard's, AppUpgrade migrations depend on it
+        versionName = "1.2.14"
         // from GitHub Actions secrets, can also be set in the app settings
         buildConfigField("String", "KLIPY_API_KEY", "\"${System.getenv("KLIPY_API_KEY").orEmpty()}\"")
         ndk {

@@ -359,6 +359,11 @@ public final class InputLogic {
         return inputTransaction;
     }
 
+    /** for recording logs, must not contain the text */
+    public String getStateForLog() {
+        return "space state " + mSpaceState + ", word length " + mWordComposer.size() + ", cursor " + mConnection.getExpectedSelectionEnd();
+    }
+
     /** indicates that the next selection update is expected to be a cursor move (though not needed for arrow keys) */
     public void setExpectCursorMove() {
         mCursorMoveExpectedUntil = SystemClock.elapsedRealtime() + 500;
