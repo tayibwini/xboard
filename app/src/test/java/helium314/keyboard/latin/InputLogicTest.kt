@@ -239,6 +239,20 @@ class InputLogicTest {
         assertEquals("hello. a", textBeforeCursor)
     }
 
+    @Test fun `autospace after punctuation without composing word`() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
+        chainInput("at 5,then")
+        assertEquals("at 5, then", text)
+        reset()
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
+        chainInput("hello ,you ?yes")
+        assertEquals("hello , you ? yes", text)
+        reset()
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
+        chainInput("10.000,5 10:30 $5 :D")
+        assertEquals("10.000,5 10:30 $5 :D", text)
+    }
+
     @Test fun autospaceButWithTextAfter() {
         setText("hello there")
         setCursorPosition(5) // after hello

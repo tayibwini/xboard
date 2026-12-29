@@ -78,6 +78,7 @@ import helium314.keyboard.latin.utils.TimestampKt;
 
 import helium314.keyboard.coretypinglearning.CoreTypingLearning;
 import helium314.keyboard.xboard.HeldDelete;
+import helium314.keyboard.xboard.PunctuationSpace;
 import helium314.keyboard.latin.settings.Defaults;
 import helium314.keyboard.latin.utils.KtxKt;
 import java.util.ArrayList;
@@ -1026,6 +1027,7 @@ public final class InputLogic {
         if (SpaceState.PHANTOM == inputTransaction.getSpaceState()
                 && !settingsValues.isWordConnector(codePoint)
                 && !settingsValues.isUsuallyFollowedBySpace(codePoint) // only relevant in rare cases
+                && !PunctuationSpace.isInsideNumber(mConnection.getCharBeforeBeforeCursor(), mConnection.getCodePointBeforeCursor(), codePoint)
         ) {
             if (isComposingWord) {
                 // Sanity check
@@ -1210,13 +1212,13 @@ public final class InputLogic {
             } else {
                 // mSpaceState is still SpaceState.NONE, but some characters should typically
                 // be followed by space. Set phantom space state for such characters if the user
-                // enabled the setting and was not composing a word. The latter avoids setting
-                // phantom space state when typing decimal numbers, with the drawback of not
-                // setting phantom space state after ending a sentence with a non-word.
+                // enabled the setting. If no word was composed (e.g. after a number, a space, an emoji
+                // or after moving the cursor), only do it for common punctuation.
                 // A double quote behaves like it's usually followed by space if we're inside
                 // a double quote.
-                if (wasComposingWord
-                        && settingsValues.mAutospaceAfterPunctuation
+                if (settingsValues.mAutospaceAfterPunctuation
+                        && (wasComposingWord || (settingsValues.needsToLookupSuggestions()
+                            && PunctuationSpace.isWanted(codePoint, mConnection.getCodePointBeforeCursor())))
                         && (settingsValues.isUsuallyFollowedBySpace(codePoint) || isInsideDoubleQuoteOrAfterDigit)) {
                     mSpaceState = SpaceState.PHANTOM;
                 }
