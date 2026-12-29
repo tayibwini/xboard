@@ -39,7 +39,7 @@ Dipanggil dari `PointerTracker.java` (sentuhan), `InputLogic.java` (kata selesai
 - Model terpisah: normal, lebar, satu tangan kiri, satu tangan kanan, melayang
 - Pelindung salah pencet untuk koma, titik, emoji, bahasa, ?123, shift, hapus, dan enter. Hanya di tepi tombol saat mengetik cepat, dan menyesuaikan kalau tombolnya langsung dibatalkan
 
-1.2.8
+1.2.6
 
 - Statistik mengetik (Lanjutan > Ekspor Statistik), untuk memeriksa mesin dengan data dari HP asli. Mati secara bawaan, berhenti setelah 7 hari, dan bisa dihapus. Isinya jumlah dan pasangan huruf yang tertukar, bukan kata atau urutan huruf. Password dan mode incognito tidak dihitung. Hanya keluar dari HP kalau dibagikan sendiri
 - "Tombol yang kena salah" dibandingkan "Masih salah setelah mesin" menunjukkan pengaruh mesin. Hanya kesalahan yang diperbaiki pengguna atau koreksi otomatis yang bisa dihitung, jadi angka sebenarnya lebih tinggi
