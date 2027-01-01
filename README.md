@@ -35,9 +35,9 @@ Tanpa keystore, hasilnya APK debug yang kuncinya berganti tiap build, jadi versi
 
 ## Kamus Bahasa Indonesia
 
-Sudah disertakan (`main_id.dict`), tidak perlu dipasang sendiri. Ini kamus eksperimental `main_id__experimental.dict` dari [aosp-dictionaries](https://codeberg.org/Helium314/aosp-dictionaries), tidak diubah selain nama filenya. Isinya sekitar 229 ribu kata dan bisa mengandung kata yang salah eja.
+Sudah disertakan (`main_id.dict`), tidak perlu dipasang sendiri. Ini versi yang sudah diubah dari kamus eksperimental `main_id__experimental.dict` di [aosp-dictionaries](https://codeberg.org/Helium314/aosp-dictionaries): kata bentukan otomatis yang tidak pernah muncul di teks dibuang (229 ribu menjadi 54 ribu kata), kata gaul, singkatan chat, dan nama kota ditambahkan, dan kata kasar ditandai supaya bisa disembunyikan. Dibuat dengan `tools/indonesian_dictionary.py`.
 
-Daftar katanya dibuat dari [sumber-sumber ini](https://codeberg.org/Helium314/aosp-dictionaries/src/branch/main/wordlists/main_id__experimental.source), berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Daftar kata aslinya dibuat dari [sumber-sumber ini](https://codeberg.org/Helium314/aosp-dictionaries/src/branch/main/wordlists/main_id__experimental.source), berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kata tambahan dan frekuensinya memakai data [wordfreq](https://github.com/rspeer/wordfreq), jadi kamus hasil ubahan ini berlisensi [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0).
 
 ## Lisensi
 
