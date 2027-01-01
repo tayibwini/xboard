@@ -14,4 +14,5 @@
     <string name="record_log">記錄日誌</string>
     <string name="record_log_stop">停止</string>
     <string name="record_log_notification">正在記錄日誌</string>
+    <string name="number_pad_font_scale">數字鍵盤字型大小</string>
 </resources>

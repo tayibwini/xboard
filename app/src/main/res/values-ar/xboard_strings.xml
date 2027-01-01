@@ -14,4 +14,5 @@
     <string name="record_log">تسجيل السجل</string>
     <string name="record_log_stop">إيقاف</string>
     <string name="record_log_notification">جارٍ تسجيل السجل</string>
+    <string name="number_pad_font_scale">حجم خط لوحة الأرقام</string>
 </resources>

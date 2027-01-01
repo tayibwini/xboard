@@ -14,4 +14,5 @@
     <string name="record_log">Enregistrer un journal</string>
     <string name="record_log_stop">Arrêter</string>
     <string name="record_log_notification">Enregistrement du journal</string>
+    <string name="number_pad_font_scale">Taille de police du pavé numérique</string>
 </resources>

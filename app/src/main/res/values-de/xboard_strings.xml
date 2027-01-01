@@ -14,4 +14,5 @@
     <string name="record_log">Protokoll aufzeichnen</string>
     <string name="record_log_stop">Beenden</string>
     <string name="record_log_notification">Protokoll wird aufgezeichnet</string>
+    <string name="number_pad_font_scale">Schriftgröße im Ziffernblock</string>
 </resources>

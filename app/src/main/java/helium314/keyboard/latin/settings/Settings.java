@@ -113,6 +113,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_FLOATING_POS_X_PREFIX = "floating_pos_x";
     public static final String PREF_FLOATING_POS_Y_PREFIX = "floating_pos_y";
     public static final String PREF_FONT_SCALE = "font_scale";
+    public static final String PREF_NUMBER_PAD_FONT_SCALE = "number_pad_font_scale";
     public static final String PREF_HINT_FONT_SCALE = "hint_font_scale";
     public static final String PREF_AUTOFILL_SUGGESTIONS = "autofill_suggestions";
     public static final String PREF_FONT_WEIGHT = "font_weight";

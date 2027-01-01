@@ -14,4 +14,5 @@
     <string name="record_log">로그 기록</string>
     <string name="record_log_stop">중지</string>
     <string name="record_log_notification">로그 기록 중</string>
+    <string name="number_pad_font_scale">숫자 패드 글꼴 크기</string>
 </resources>

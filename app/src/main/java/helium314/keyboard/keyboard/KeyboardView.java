@@ -401,7 +401,7 @@ public class KeyboardView extends View {
             paint.setTypeface(KeyboardTypeface.resolve(label, key.selectTypeface(params)));
             final float emojiScale = this instanceof EmojiPageKeyboardView && StringUtilsKt.isEmoji(label)
                     ? EmojiParserKt.EMOJI_GLYPH_SCALE : 1f;
-            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier * emojiScale);
+            paint.setTextSize(key.selectTextSize(params) * getFontSizeMultiplier(key) * emojiScale);
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
 
@@ -597,6 +597,10 @@ public class KeyboardView extends View {
         canvas.translate(-x, -y);
     }
 
+    private float getFontSizeMultiplier(@NonNull final Key key) {
+        return key.hasLargeLetter() ? mFontSizeMultiplier * Settings.getValues().mFontSizeMultiplierNumberPad : mFontSizeMultiplier;
+    }
+
     public Paint newLabelPaint(@Nullable final Key key) {
         final Paint paint = new Paint();
         paint.setAntiAlias(true);
@@ -606,7 +610,7 @@ public class KeyboardView extends View {
         } else {
             paint.setColor(key.selectTextColor(mKeyDrawParams));
             paint.setTypeface(key.selectTypeface(mKeyDrawParams));
-            paint.setTextSize(key.selectTextSize(mKeyDrawParams) * mFontSizeMultiplier);
+            paint.setTextSize(key.selectTextSize(mKeyDrawParams) * getFontSizeMultiplier(key));
         }
         return paint;
     }

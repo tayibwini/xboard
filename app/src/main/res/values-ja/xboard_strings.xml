@@ -14,4 +14,5 @@
     <string name="record_log">ログを記録</string>
     <string name="record_log_stop">停止</string>
     <string name="record_log_notification">ログを記録中</string>
+    <string name="number_pad_font_scale">テンキーの文字サイズ</string>
 </resources>

@@ -65,4 +65,5 @@
     <string name="bottom_row_distance_summary">Between the lowest letters and the row with the space bar</string>
     <string name="clipboard_entry_pin">Pin</string>
     <string name="clipboard_entry_unpin">Unpin</string>
+    <string name="number_pad_font_scale">Number pad font scale</string>
 </resources>

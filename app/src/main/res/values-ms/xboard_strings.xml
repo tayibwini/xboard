@@ -14,4 +14,5 @@
     <string name="record_log">Rakam log</string>
     <string name="record_log_stop">Berhenti</string>
     <string name="record_log_notification">Merakam log</string>
+    <string name="number_pad_font_scale">Skala fon pad nombor</string>
 </resources>

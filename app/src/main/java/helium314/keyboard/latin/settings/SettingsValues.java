@@ -144,9 +144,13 @@ public class SettingsValues {
     public final String mSpaceBarText;
     /** size of key labels relative to HeliBoard if the font scale is 100% */
     private static final float BASE_FONT_SCALE = 0.855f;
+    /** size of the large labels in number layouts relative to HeliBoard if the scale is 100% */
+    private static final float BASE_NUMBER_PAD_FONT_SCALE = 0.75f;
     /** height of the space bar in portrait mode relative to HeliBoard if it is set to 100%, there is not enough space in landscape */
     private static final float BASE_BOTTOM_ROW_SCALE = 1.3f;
     public final float mFontSizeMultiplier;
+    /** for large labels in number and phone layouts, in addition to mFontSizeMultiplier */
+    public final float mFontSizeMultiplierNumberPad;
     public final float mHintFontSizeMultiplier;
     public final float mFontSizeMultiplierEmoji;
     public final boolean mEmojiKeyFit;
@@ -347,6 +351,8 @@ public class SettingsValues {
         mRemoveRedundantPopups = prefs.getBoolean(Settings.PREF_REMOVE_REDUNDANT_POPUPS, Defaults.PREF_REMOVE_REDUNDANT_POPUPS);
         mSpaceBarText = prefs.getString(Settings.PREF_SPACE_BAR_TEXT, Defaults.PREF_SPACE_BAR_TEXT);
         mFontSizeMultiplier = BASE_FONT_SCALE * prefs.getFloat(Settings.PREF_FONT_SCALE, Defaults.PREF_FONT_SCALE);
+        mFontSizeMultiplierNumberPad = BASE_NUMBER_PAD_FONT_SCALE
+                * prefs.getFloat(Settings.PREF_NUMBER_PAD_FONT_SCALE, Defaults.PREF_NUMBER_PAD_FONT_SCALE);
         mHintFontSizeMultiplier = mShowsHints ? prefs.getFloat(Settings.PREF_HINT_FONT_SCALE, Defaults.PREF_HINT_FONT_SCALE) : 1;
         mFontSizeMultiplierEmoji = prefs.getFloat(Settings.PREF_EMOJI_FONT_SCALE, Defaults.PREF_EMOJI_FONT_SCALE);
         mAutofillSuggestions = prefs.getBoolean(Settings.PREF_AUTOFILL_SUGGESTIONS, Defaults.PREF_AUTOFILL_SUGGESTIONS);

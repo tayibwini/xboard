@@ -575,6 +575,11 @@ public class Key implements Comparable<Key> {
         };
     }
 
+    /** whether the label is especially large, used for number and phone layouts */
+    public final boolean hasLargeLetter() {
+        return (mLabelFlags & LABEL_FLAGS_FOLLOW_KEY_TEXT_RATIO_MASK) == LABEL_FLAGS_FOLLOW_KEY_LARGE_LETTER_RATIO;
+    }
+
     public final int selectTextColor(final KeyDrawParams params) {
         if ((mLabelFlags & LABEL_FLAGS_FOLLOW_FUNCTIONAL_TEXT_COLOR) != 0) {
             return params.mFunctionalTextColor;

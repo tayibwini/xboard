@@ -14,4 +14,5 @@
     <string name="record_log">Ghi nhật ký</string>
     <string name="record_log_stop">Dừng</string>
     <string name="record_log_notification">Đang ghi nhật ký</string>
+    <string name="number_pad_font_scale">Cỡ chữ bàn phím số</string>
 </resources>

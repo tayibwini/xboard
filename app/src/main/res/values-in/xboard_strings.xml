@@ -93,4 +93,5 @@
     <string name="bottom_row_distance_summary">Antara huruf paling bawah dan baris tombol spasi</string>
     <string name="clipboard_entry_pin">Sematkan</string>
     <string name="clipboard_entry_unpin">Lepas sematan</string>
+    <string name="number_pad_font_scale">Skala font papan angka</string>
 </resources>

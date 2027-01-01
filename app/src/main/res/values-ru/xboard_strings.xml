@@ -14,4 +14,5 @@
     <string name="record_log">Запись журнала</string>
     <string name="record_log_stop">Остановить</string>
     <string name="record_log_notification">Идёт запись журнала</string>
+    <string name="number_pad_font_scale">Размер шрифта цифровой панели</string>
 </resources>
