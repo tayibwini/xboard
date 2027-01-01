@@ -567,7 +567,8 @@ public class Key implements Comparable<Key> {
     public final int selectTextSize(final KeyDrawParams params) {
         return switch (mLabelFlags & LABEL_FLAGS_FOLLOW_KEY_TEXT_RATIO_MASK) {
             case LABEL_FLAGS_FOLLOW_KEY_LETTER_RATIO -> params.mLetterSize;
-            case LABEL_FLAGS_FOLLOW_KEY_LARGE_LETTER_RATIO -> params.mLargeLetterSize;
+            // same size as other letters by default, can be changed by the user (see KeyboardView.getFontSizeMultiplier)
+            case LABEL_FLAGS_FOLLOW_KEY_LARGE_LETTER_RATIO -> params.mLetterSize;
             case LABEL_FLAGS_FOLLOW_KEY_LABEL_RATIO -> params.mLabelSize;
             case LABEL_FLAGS_FOLLOW_KEY_HINT_LABEL_RATIO -> params.mHintLabelSize;
             // No follow key ratio flag specified.
@@ -575,7 +576,7 @@ public class Key implements Comparable<Key> {
         };
     }
 
-    /** whether the label is especially large, used for number and phone layouts */
+    /** whether the label has a separate size setting, used for the main keys in number and phone layouts */
     public final boolean hasLargeLetter() {
         return (mLabelFlags & LABEL_FLAGS_FOLLOW_KEY_TEXT_RATIO_MASK) == LABEL_FLAGS_FOLLOW_KEY_LARGE_LETTER_RATIO;
     }
