@@ -35,7 +35,9 @@ Tanpa keystore, hasilnya APK debug yang kuncinya berganti tiap build, jadi versi
 
 ## Kamus Bahasa Indonesia
 
-Tidak disertakan. Unduh `main_id.dict` (eksperimental) dari [aosp-dictionaries](https://codeberg.org/Helium314/aosp-dictionaries), lalu tambahkan lewat setelan bahasa Xboard.
+Sudah disertakan (`main_id.dict`), tidak perlu dipasang sendiri. Ini kamus eksperimental `main_id__experimental.dict` dari [aosp-dictionaries](https://codeberg.org/Helium314/aosp-dictionaries), tidak diubah selain nama filenya. Isinya sekitar 229 ribu kata dan bisa mengandung kata yang salah eja.
+
+Daftar katanya dibuat dari [sumber-sumber ini](https://codeberg.org/Helium314/aosp-dictionaries/src/branch/main/wordlists/main_id__experimental.source), berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Lisensi
 
