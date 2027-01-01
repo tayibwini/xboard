@@ -14,7 +14,7 @@ android {
         minSdk = 21
         targetSdk = 37
         versionCode = 4325 // keep above HeliBoard's, AppUpgrade migrations depend on it
-        versionName = "1.2.10"
+        versionName = "1.3.0"
         // from GitHub Actions secrets, can also be set in the app settings
         buildConfigField("String", "KLIPY_API_KEY", "\"${System.getenv("KLIPY_API_KEY").orEmpty()}\"")
         ndk {
