@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Creates app/src/main/assets/dicts/main_id.dict
 
-Usage: pip install wordfreq; tools/indonesian_dictionary.py main_id__experimental.dict output.dict
+Usage: pip install wordfreq spylls; tools/indonesian_dictionary.py main_id__experimental.dict path/to/hunspell/id_ID output.dict
+Standard spelling has priority: other spellings are not words, but have the standard spelling as correction (see CORRECTIONS).
 Input: https://codeberg.org/Helium314/aosp-dictionaries (CC BY 4.0), frequencies of added words: wordfreq (CC BY-SA 4.0)
+Reference for plain words: id_ID of https://github.com/LibreOffice/dictionaries (hunspell-id, LGPL 3.0)
 """
 import collections
 import math
@@ -11,16 +13,66 @@ import re
 import statistics
 import sys
 
+import spylls.hunspell
 import wordfreq
 
 sys.setrecursionlimit(10000)
 OUT_VERSION = "19"
 
 # joined preposition is a spelling mistake, e.g. disini instead of di sini
-PLACES = """sini sana situ mana atas bawah dalam luar depan belakang samping tengah antara sekitar rumah tempat bidang seluruh
-setiap dunia sisi sebelah hadapan jalan lapangan kantor kelas sebuah tangan saat kala masa bagian arah jaringan kota desa
-sekolah pasar negara indonesia""".split()
-NOT_JOINED = {"keluar", "keluarnya", "keluarlah", "keluarpun", "kebagian", "dikala"}
+PLACES_DI = """sini sana situ mana atas bawah dalam luar depan belakang samping tengah antara sekitar sekeliling rumah tempat bidang
+seluruh setiap dunia sisi sebelah hadapan jalan lapangan kantor kelas sebuah tangan saat masa bagian kota desa sekolah pasar
+pinggir muka mata negara indonesia""".split()
+PLACES_KE = """sini sana situ mana atas bawah dalam depan belakang samping tengah rumah tempat arah jalan kantor kelas kota desa sekolah
+pasar pinggir dunia indonesia""".split()
+
+# other spelling: standard spelling (KBBI / EYD), _ is a space. Forms with -nya, -ku, -mu, -lah, -kah and -pun are added automatically.
+# Religious terms (sholat, ustadz, Ramadhan, ...) are not here on purpose, both spellings are accepted.
+CORRECTIONS = dict(x.split(":") for x in """
+aktifitas:aktivitas aktifis:aktivis aktip:aktif analisa:analisis menganalisa:menganalisis dianalisa:dianalisis antri:antre
+antrian:antrean mengantri:mengantre apotik:apotek atlit:atlet atmosfir:atmosfer azas:asas azasi:asasi bathin:batin blanko:blangko
+cabe:cabai cidera:cedera cinderamata:cendera_mata coklat:cokelat dasyat:dahsyat detil:detail deterjen:detergen diagnosa:diagnosis
+difinisi:definisi disain:desain mendisain:mendesain dollar:dolar efektifitas:efektivitas kreatifitas:kreativitas
+produktifitas:produktivitas sportifitas:sportivitas selektifitas:selektivitas sensitifitas:sensitivitas obyektifitas:objektivitas
+ekslusif:eksklusif exclusive:eksklusif eksport:ekspor ekspress:ekspres ekstrim:ekstrem elit:elite faham:paham difahami:dipahami
+fikir:pikir fikiran:pikiran berfikir:berpikir terfikir:terpikir difikirkan:dipikirkan frekwensi:frekuensi frustasi:frustrasi
+gubug:gubuk hakekat:hakikat handal:andal hapal:hafal menghapal:menghafal hektar:hektare hembusan:embusan himbau:imbau
+himbauan:imbauan menghimbau:mengimbau dihimbau:diimbau hipotesa:hipotesis hirarki:hierarki hisap:isap menghisap:mengisap
+dihisap:diisap hutang:utang berhutang:berutang ijasah:ijazah ijin:izin mengijinkan:mengizinkan diijinkan:diizinkan perijinan:perizinan
+iklas:ikhlas indera:indra intropeksi:introspeksi isteri:istri jadual:jadwal jaman:zaman jenasah:jenazah jendral:jenderal
+kadaluarsa:kedaluwarsa kadaluwarsa:kedaluwarsa kaos:kaus karir:karier berkarir:berkarier karna:karena katagori:kategori
+kharisma:karisma komplek:kompleks komplit:komplet konkrit:konkret kongkrit:konkret kongkret:konkret konsekwen:konsekuen
+konsekwensi:konsekuensi kuatir:khawatir kuisioner:kuesioner kwalitas:kualitas kwitansi:kuitansi lembab:lembap kelembaban:kelembapan
+lobang:lubang mahluk:makhluk makluk:makhluk mandeg:mandek mangkok:mangkuk masal:massal memperdulikan:memedulikan
+mempedulikan:memedulikan mempengaruhi:memengaruhi mempesona:memesona mengenyampingkan:mengesampingkan mengkilap:mengilap
+mengkombinasikan:mengombinasikan mengkategorikan:mengategorikan mengkomunikasikan:mengomunikasikan mengkonfirmasi:mengonfirmasi
+mengkonsumsi:mengonsumsi mengkonversi:mengonversi mengkoordinasikan:mengoordinasikan mengkoordinir:mengoordinasi
+mensosialisasikan:menyosialisasikan mensukseskan:menyukseskan mensuplai:menyuplai mentaati:menaati menterjemahkan:menerjemahkan
+mentertawakan:menertawakan mentolerir:menoleransi mentri:menteri menyolok:mencolok menyebrang:menyeberang merk:merek merubah:mengubah
+dirubah:diubah mesjid:masjid metoda:metode milyar:miliar milyaran:miliaran motifasi:motivasi nafas:napas bernafas:bernapas
+pernafasan:pernapasan nampak:tampak nampaknya:tampaknya nasehat:nasihat menasehati:menasihati penasehat:penasihat negri:negeri
+nomer:nomor obyek:objek obyektif:objektif subyek:subjek subyektif:subjektif orisinil:orisinal paska:pasca pasport:paspor
+berpergian:bepergian pengrusakan:perusakan perduli:peduli personil:personel piranti:peranti pondasi:fondasi
+praktek:praktik mempraktekkan:mempraktikkan prilaku:perilaku propinsi:provinsi prosentase:persentase putera:putra puteri:putri
+rapih:rapi rejeki:rezeki relijius:religius resiko:risiko beresiko:berisiko respon:respons merespon:merespons saklar:sakelar
+samudera:samudra seksama:saksama sekedar:sekadar sekertaris:sekretaris sekring:sekering silahkan:silakan sintesa:sintesis
+sistim:sistem shampo:sampo slalu:selalu smua:semua sodara:saudara sprei:seprai seprei:seprai standarisasi:standardisasi stress:stres
+sukur:syukur supir:sopir survey:survei sutera:sutra syaraf:saraf tahta:takhta tauladan:teladan taxi:taksi tehnik:teknik tehnis:teknis
+tehnologi:teknologi telor:telur telpon:telepon telfon:telepon menelpon:menelepon ditelpon:ditelepon tentram:tenteram
+ketentraman:ketenteraman teoritis:teoretis terlanjur:telanjur terlantar:telantar trampil:terampil ketrampilan:keterampilan
+trilyun:triliun trotoir:trotoar urin:urine varitas:varietas vidio:video villa:vila ambulan:ambulans akte:akta aksesoris:aksesori
+asesoris:aksesori menunjukan:menunjukkan tunjukan:tunjukkan ditunjukan:ditunjukkan memasukan:memasukkan dimasukan:dimasukkan
+menaklukan:menaklukkan menganggu:mengganggu menggangu:mengganggu memilki:memiliki lainya:lainnya yag:yang yng:yang tida:tidak
+insyallah:insyaallah inshaallah:insyaallah alloh:Allah nopember:November pebruari:Februari perancis:Prancis makasar:Makassar
+hongkong:Hong_Kong jogjakarta:Yogyakarta trimakasih:terima_kasih terimakasih:terima_kasih berterimakasih:berterima_kasih
+kerjasama:kerja_sama bekerjasama:bekerja_sama orangtua:orang_tua tandatangan:tanda_tangan sepakbola:sepak_bola ibukota:ibu_kota
+walikota:wali_kota batubara:batu_bara bertanggungjawab:bertanggung_jawab tanggungjawab:tanggung_jawab beritahu:beri_tahu
+memberitahu:memberi_tahu diberitahu:diberi_tahu ujicoba:uji_coba darimana:dari_mana barangsiapa:barang_siapa apapun:apa_pun
+siapapun:siapa_pun kapanpun:kapan_pun manapun:mana_pun dimanapun:di_mana_pun kemanapun:ke_mana_pun 
+itupun:itu_pun inipun:ini_pun akupun:aku_pun satupun:satu_pun sedikitpun:sedikit_pun seorangpun:seorang_pun begitupun:begitu_pun
+diapun:dia_pun sayapun:saya_pun kitapun:kita_pun merekapun:mereka_pun kamipun:kami_pun
+""".split())
+CORRECTIONS = {w: t.replace("_", " ") for w, t in CORRECTIONS.items() if w != t}
 
 # foreign words and fragments in wordfreq that are not useful for Indonesian
 SKIP = set("""kerana bahawa mahu rakan minit rahsia sebahagian jom saia hyun hyung hyuk yoon choi joon hoon seung baek jeong kyung
@@ -31,10 +83,10 @@ soeharto soekarno puteri putera puteranya isteri sekertaris prilaku perduli berf
 menyebrang bertanggungjawab berterimakasih orangtuaku akbp sintang usu""".split())
 
 # short words are often fragments, so they are listed here
-SHORT = """yg gak ga ya yah ok hp tv pt sd smp sma smk tk ri tni dpr dki kpk kpu pbb uu jl rp wib wita dll dgn utk krn tdk sdh blm jg
-gw lo lu loe org sbg spt tsb ttg jgn klo tp dr pd bs bbm bri bca bni pln atm ktp sim stnk npwp bpjs umr phk rt rw hrd wfh bgt udh
+SHORT = """yg gak ga ya yah ok jl dll dgn utk krn tdk sdh blm jg
+gw lo lu loe org sbg spt tsb ttg jgn klo tp dr pd bs wfh bgt udh
 aja kyk km kg cm mm nya sy aku mau kak bro sis mas bu pak om tuh nih deh sih kok lho loh nah wah hah heh hmm hm oh eh ah ih uh duh
-cie gue sm lg ak ama mie php ceo cs wa ig fb yt pc gpu hr it ai ui ugm itb ipb uin unj krl mrt lrt tps tki ukm osis rsud
+cie gue sm lg ak ama mie cs wa ig fb yt pc
 """.split()
 
 # English words that are common in Indonesian text, other English words belong to the English dictionary
@@ -56,6 +108,10 @@ insight analytics dashboard spreadsheet slide google drive maps play store gadge
 mute unfollow profile status photo selfie camera lifestyle background passion insecure overthinking toxic random literally
 basically anyway plus minus max min bonus extra outdoor indoor""".split()
 
+ABBREVIATIONS = """HP TV PT CV SD SMP SMA SMK TK SIM KTP KK STNK BPKB NPWP BPJS UMR PHK RT RW HRD RI TNI DPR DPRD MPR DKI DIY KPK KPU PBB UU
+UUD Rp WIB WITA WIT BBM BRI BCA BNI PLN ATM CEO AI UI UGM ITB IPB UIN UNJ UNPAD UNDIP UNAIR KRL MRT LRT TPS TKI UKM UMKM OSIS RSUD BUMN APBN
+APBD MUI PSSI PNS ASN PPN PPh KUHP KBBI EYD NKRI SBY PAUD SPBU BPOM BMKG BNPB Polri""".split()
+
 # names that are lowercase or missing in the sources
 CAPITALIZED = """Indonesia Jakarta Bandung Surabaya Semarang Yogyakarta Jogja Medan Makassar Palembang Denpasar Bali Lombok Mataram Kupang
 Depok Bekasi Bogor Tangerang Serpong Cikarang Karawang Purwakarta Sukabumi Cianjur Cirebon Tasikmalaya Garut Ciamis Banten Serang
@@ -71,9 +127,17 @@ London Paris Tokyo Seoul Madinah Mekkah Yerusalem Moskow Hongkong Senin Selasa R
 Iduladha Natal Jokowi Prabowo Anies Ganjar Gibran Megawati Habibie Baswedan Subianto Widodo Yudhoyono Ahmad Muhammad Abdullah Agus
 Andi Budi Dewi Dian Eko Fajar Fitri Hendra Indah Iwan Lestari Nurul Rahmat Ratna Reza Ridwan Rina Rizky Santoso Sari Siti Sri Susanto
 Wahyu Wati Yanti Yusuf Aisyah Hidayat Pratama Saputra Kusuma Wijaya Gojek Tokopedia Shopee Grab Traveloka Bukalapak Telkomsel Indosat
+Sumedang Majalengka Indramayu Kuningan Pangandaran Cimahi Pandeglang Lebak Rangkasbitung Situbondo Bondowoso Lumajang
+Nganjuk Magetan Ngawi Pacitan Trenggalek Pamekasan Sampang Sragen Karanganyar Sukoharjo Wonogiri Purworejo Purbalingga Banjarnegara
+Rembang Pati Blora Grobogan Pemalang Batang Kendal Gunungkidul Sumbawa Bima Flores Ende Maumere Singaraja Ubud Kuta Gianyar Tabanan
+Tanjungpinang Dumai Bukittinggi Payakumbuh Pematangsiantar Binjai Lhokseumawe Nias Toraja Parepare Palopo Bulukumba Minahasa Tomohon Bitung
+Singkawang Kutai Nunukan Timika Nabire Wamena Manokwari Ciputat Pamulang Cibubur Cengkareng Grogol Kalideres Pancoran Jagakarsa Lebak
+Skotlandia Kroasia Swiss Swedia Norwegia Denmark Finlandia Polandia Yunani Austria Belgia Irlandia Meksiko Brasil Argentina Pakistan
+Islam Kristen Katolik Hindu Buddha Konghucu Allah Muhammadiyah Alquran Januari Februari Maret April Mei Juni Juli Agustus September
+Oktober November Desember Sunda Betawi Minang Batak Bugis Melayu Dayak Tionghoa Portugis Monas Priok Majapahit Sriwijaya Diponegoro Kartini
 Pertamina Indomaret Alfamart Transjakarta Pramuka Pancasila Garuda""".split()
 # these are also normal words, so the lowercase word is kept
-ALSO_LOWERCASE = set("medan budi rahmat minggu rabu garut solo padang palu malang tuban kudus serang blok indah sari dewi lestari fajar cempaka kuningan natal wahyu garuda pramuka bangka tegal menteng kamis agus saputra grab ganjar gambir demak merapi".split())
+ALSO_LOWERCASE = set("pati rembang medan budi rahmat minggu rabu garut solo padang palu malang tuban kudus serang blok indah sari dewi lestari fajar cempaka kuningan natal wahyu garuda pramuka bangka tegal menteng kamis agus saputra grab ganjar gambir demak merapi batang melayu maret mei lebak kendal".split())
 
 # informal words that are missing or rare in the sources, with frequency
 INFORMAL = {140: "udah gak nggak dulu yg tapi gimana gitu gini", 125: "udh ga aja kalo klo bgt makasih ngga tuh pengen kayak kayaknya emang",
@@ -88,13 +152,13 @@ INFORMAL = {140: "udah gak nggak dulu yg tapi gimana gitu gini", 125: "udh ga aj
 
 # possibly offensive, hidden if the user wants this. Names of animals are not included
 OFFENSIVE = """bangsat bajingan kontol memek goblok tolol pelacur lonte bego perek ngentot entot jancok jancuk kampret brengsek keparat
-sundal bencong banci pepek titit itil jembut pukimak bangke budug sontoloyo ngewe ngocok toket pantek dancuk""".split()
+sundal bencong banci pepek titit itil jembut pukimak bangke budug sontoloyo ngewe ngocok toket pantek dancuk cukimai""".split()
 
 
 def read(path):
-    """returns {word: (frequency, offensive)} and {word: [(next word, 0..15)]} for a binary dictionary (format 2 or 202)"""
+    """returns {word: (frequency, offensive)}, {word: [(next word, 0..15)]} and {not a word: correct spelling} for a binary dictionary (format 2 or 202)"""
     data = open(path, "rb").read()
-    words, by_position, links = {}, {}, []
+    words, by_position, links, corrections = {}, {}, [], {}
 
     def character(p):
         return (data[p], p + 1) if data[p] >= 0x20 else (int.from_bytes(data[p:p + 3], "big"), p + 3)
@@ -126,7 +190,11 @@ def read(path):
                 stack.append((p + int.from_bytes(data[p:p + size], "big"), word))
                 p += size
             if flags & 8:
-                p += int.from_bytes(data[p:p + 2], "big")
+                size = int.from_bytes(data[p:p + 2], "big")
+                if flags & 2:
+                    corrections[word] = data[p + 3:p + size - 1].decode("latin-1")
+                    del words[word]
+                p += size
             more = flags & 4
             while more:
                 a = data[p]
@@ -139,11 +207,11 @@ def read(path):
     next_words = collections.defaultdict(list)
     for word, target, frequency in links:
         next_words[word].append((by_position[target], frequency))
-    return words, next_words
+    return words, next_words, corrections
 
 
-def write(words, bigrams, header, version=202):
-    """words: {word: (frequency 1..255, offensive)}, bigrams: {word: [(next word, 0..15)]}, header: {key: value}"""
+def write(words, bigrams, corrections, header, version=202):
+    """words: {word: (frequency 0..255, offensive)}, corrections: {not a word: correct spelling}, bigrams: {word: [(next word, 0..15)]}, header: {key: value}"""
     class N: __slots__=('chars','word','kids','addr','size','csize','arr')
     def build(items, depth):
         arr=[]; i=0
@@ -157,6 +225,9 @@ def write(words, bigrams, header, version=202):
             n.kids=build(g,d) if g else None
             arr.append(n); i=j
         return arr
+    words={**words,**{w:(0,False) for w in corrections}}
+    sc={w:b'\x0f'+b''.join(c.encode('latin-1') for c in t)+b'\x1f' for w,t in corrections.items()} # 15 is the probability for "whitelist"
+    sc={w:(len(b)+2).to_bytes(2,'big')+b for w,b in sc.items()}
     root=build(sorted(words),0)
     arrays=[]; order=[]
     def flat(a):
@@ -179,7 +250,7 @@ def write(words, bigrams, header, version=202):
             for n in a:
                 n.addr=p
                 p+=1+clen(n.chars)+(1 if len(n.chars)>1 else 0)+(1 if n.word is not None else 0)
-                n.size=p; p+=n.csize
+                n.size=p; p+=n.csize+len(sc.get(n.word,b''))
                 for k in bsize.get(n.word,()) if n.word is not None else (): p+=1+k
         return p
     attrs=b''.join(k.encode()+b'\x1f'+v.encode()+b'\x1f' for k,v in header.items()); H=12+len(attrs)
@@ -191,7 +262,7 @@ def write(words, bigrams, header, version=202):
                     s=nb(arrpos[id(n.kids)]-n.size)
                     if s<n.csize: n.csize=s; ch=True
                 if n.word in bsize:
-                    p=n.size+n.csize
+                    p=n.size+n.csize+len(sc.get(n.word,b''))
                     for i,(t,_) in enumerate(bigrams[n.word]):
                         s=nb(abs(node[t].addr-(p+1))); p+=1+bsize[n.word][i]
                         if s<bsize[n.word][i]: bsize[n.word][i]=s; ch=True
@@ -209,10 +280,12 @@ def write(words, bigrams, header, version=202):
             l=bigrams.get(n.word) if n.word is not None else None
             if n.word is not None: f|=0x10|(1 if words[n.word][1] else 0)
             if l: f|=4
+            if n.word in sc: f|=8|2
             out.append(f); chars(n.chars)
             if len(n.chars)>1: out.append(0x1f)
             if n.word is not None: out.append(words[n.word][0])
             if n.kids: out.extend((arrpos[id(n.kids)]-n.size).to_bytes(n.csize,'big'))
+            out.extend(sc.get(n.word,b''))
             for i,(t,q) in enumerate(l or ()):
                 k=bsize[n.word][i]; o=node[t].addr-(len(out)+1)
                 out.append((0x80 if i<len(l)-1 else 0)|(0x40 if o<0 else 0)|k<<4|q); out.extend(abs(o).to_bytes(k,'big'))
@@ -220,9 +293,28 @@ def write(words, bigrams, header, version=202):
     return bytes(out)
 
 
-def joined_preposition(word):
-    base = re.sub("(nya|lah|pun)$", "", word)
-    return word not in NOT_JOINED and any(x[:2] in ("di", "ke") and x[2:] in PLACES for x in (word, base))
+def all_corrections():
+    result = {}
+    endings = ["", "nya", "ku", "mu", "lah", "kah", "pun"]
+    for word, target in CORRECTIONS.items():
+        for e in endings if not target.endswith(("pun", "nya")) and target[0].islower() else [""]: result[word + e] = target + e
+    for prefix, places in (("di", PLACES_DI), ("ke", PLACES_KE)):
+        for place in places:
+            target = prefix + " " + (place.capitalize() if place == "indonesia" else place)
+            for e in ("", "nya", "lah"): result.setdefault(prefix + place + e, target + e)
+    return result
+
+
+def edits(word):
+    """words with one typing mistake"""
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    for i in range(len(word) + 1):
+        a, b = word[:i], word[i:]
+        if b: yield a + b[1:]
+        if len(b) > 1: yield a + b[1] + b[0] + b[2:]
+        for c in letters:
+            yield a + c + b
+            if b: yield a + c + b[1:]
 
 
 def related(word):
@@ -232,7 +324,7 @@ def related(word):
 
 
 def keep(word, frequency, zipf):
-    if joined_preposition(word) or word in SKIP or re.search("[a-z](Nya|Mu|Ku)$", word):
+    if word in SKIP or re.search("[a-z](Nya|Mu|Ku)$", word):
         return False
     if re.search("-(Nya|Mu|Ku)$", word):
         return frequency >= 40
@@ -245,10 +337,12 @@ def keep(word, frequency, zipf):
         and not re.match("(me|di|ber|ter|pe|ke|se|ku|kau|be|te)", word)
 
 
-def main(source, target):
-    words, next_words = read(source)
+def main(source, hunspell, target):
+    words, next_words, _ = read(source)
     zipf = {w: math.log10(f * 1e9) for w, f in wordfreq.get_frequency_dict("id", "best").items()}
     english = wordfreq.get_frequency_dict("en", "small")
+    reference = spylls.hunspell.Dictionary.from_files(hunspell)
+    corrections = all_corrections()
 
     # the dictionary uses a different scale, get it from words in both sources
     bins = collections.defaultdict(list)
@@ -261,7 +355,7 @@ def main(source, target):
         b = min(max(round(zipf[word] * 5), min(scale)), max(scale))
         return int(scale[b])
 
-    result = {w: f for w, (f, _) in words.items() if keep(w, f, zipf)}
+    result = {w: f for w, (f, _) in words.items() if keep(w, f, zipf) and w not in corrections}
     print("kept", len(result), "of", len(words))
     known = {w.lower() for w in result}
 
@@ -269,34 +363,60 @@ def main(source, target):
         result[word] = max(result.get(word, 0), frequency)
         known.add(word.lower())
 
+    def standard(word):
+        """whether the word is in the reference, or is a regular form of a known word"""
+        if reference.lookup(word): return True
+        for prefix in ("", "di", "ter", "ber", "se", "ke"):
+            for ending in ("", "nya", "ku", "mu", "lah", "kah", "pun", "kan", "i", "an", "kannya"):
+                base = word[len(prefix):len(word) - len(ending)]
+                if (prefix or ending) and len(base) > 3 and word == prefix + base + ending and base in result and result[base] > 60: return True
+        return False
+
     for word, z in zipf.items():
-        if z >= 3.3 and word not in known and word not in english and re.fullmatch("[a-z]{4,}", word) \
-                and word not in SKIP and not joined_preposition(word) and not re.search(r"(.)\1\1|(ha|he|wk){2}", word):
+        if z >= 3.3 and word not in known and word not in english and word not in corrections and word not in SKIP \
+                and re.fullmatch("[a-z]{4,}", word) and not re.search(r"(.)\1\1|(ha|he|wk){2}", word) and standard(word):
             add(word, frequency_for(word, 0))
+
+    # plain words of the reference that are not in any text, if they are not similar to a common word (would hide typos)
+    common = {w.lower() for w, f in result.items() if f >= 90}
+    for entry in reference.dic.words:
+        word = entry.stem
+        if words.get(word, (0,))[0] == 1 and word not in known and word not in corrections and word not in SKIP \
+                and re.fullmatch("[a-z]{4,}", word) and not any(e in common for e in edits(word)):
+            add(word, 1)
     for word in SHORT + LOANWORDS:
         if word not in known: add(word, frequency_for(word, 70))
     for frequency, informal in INFORMAL.items():
         for word in informal.split(): add(word, max(frequency_for(word, 0), frequency))
     renamed = {}
-    for word in CAPITALIZED:
+    for word in CAPITALIZED + ABBREVIATIONS:
         lower = word.lower()
         add(word, max(result.get(lower, 0), frequency_for(lower, 70)))
         if lower not in ALSO_LOWERCASE and result.pop(lower, None): renamed[lower] = word
-    print("result", len(result))
+    # the standard spelling should be at least as frequent as the other ones
+    for word in list(corrections):
+        correct = corrections[word]
+        if " " not in correct and correct not in result and correct.lower() not in known:
+            if word in zipf or word in CORRECTIONS: print("standard spelling was missing:", word, correct)
+            if word in CORRECTIONS: result[correct] = 70
+            else: del corrections[word]; continue
+        if correct in result: result[correct] = max(result[correct], frequency_for(word, 0), words.get(word, (0,))[0])
+        for w in (word, word.capitalize()): result.pop(w, None)
+    print("result", len(result), "corrections", len(corrections))
 
     links = {}
     for word, l in next_words.items():
         word = renamed.get(word, word)
-        l = [(renamed.get(w, w), f) for w, f in l]
+        l = [(renamed.get(w, w), f) for w, f in l if w not in corrections]
         l = [(w, f) for w, f in l if w in result]
         if word in result and l and word not in links: links[word] = l
     print("next words", sum(map(len, links.values())))
 
     header = {"date": "1798761600", "dictionary": "main:id", "description": "Indonesian, cleaned for Xboard", "locale": "id", "version": OUT_VERSION}
     content = {w: (f, w.lower() in OFFENSIVE) for w, f in result.items()}
-    data = write(content, links, header)
+    data = write(content, links, corrections, header)
     open(target, "wb").write(data)
-    assert read(target) == (content, links)
+    assert read(target) == (content, links, corrections)
     print("bytes", len(data))
 
 
